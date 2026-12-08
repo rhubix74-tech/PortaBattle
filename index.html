@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PortaBattle</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link onerror="const l=this,n=+l.dataset.n||0;if(n<3){l.dataset.n=n+1;setTimeout(()=>{l.href=l.href.split('&r=')[0]+'&r='+n},1000<<n)}" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#12141c;color:#eef;font:14px system-ui,sans-serif;padding:12px;max-width:820px;margin:auto}
@@ -299,7 +299,9 @@ const DATA=HOST=="."?"./datamon":HOST+"/data"; // local copy lives in ./datamon,
 let DEX=[],LEARN,RAW;
 const toID=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");
 function viaScript(url,key){return new Promise((ok,no)=>{window.exports=window.exports||{};const s=document.createElement("script");s.src=url;s.onload=()=>window.exports[key]?ok(window.exports[key]):no(Error("bad data: "+url));s.onerror=()=>no(Error("could not load "+url));document.head.append(s)})}
-const data=(f,key)=>fetch(`${DATA}/${f}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>viaScript(`${DATA}/${f}.js`,key));
+const dataOnce=(f,key)=>fetch(`${DATA}/${f}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>viaScript(`${DATA}/${f}.js`,key));
+// silent retry: up to 3 more tries, waiting 1s, 2s, then 4s; only the last failure is shown
+const data=(f,key,n=0)=>dataOnce(f,key).catch(e=>{if(n>=3)throw e;return new Promise(ok=>setTimeout(ok,1000<<n)).then(()=>data(f,key,n+1))});
 const FORMES=/^(Alola|Attack|Defense|Speed|Sandy|Trash|Heat|Wash|Frost|Fan|Mow|Origin|Sky|Therian|Black|White|Resolute|Pirouette|Blade|Ash|10%|Complete|Unbound|Pom-Pom|Pa'u|Sensu|Midnight|Dusk|Dusk-Mane|Dawn-Wings|Ultra|F)$/;
 const genOf=n=>[151,251,386,493,649,721,809].findIndex(x=>n<=x)+1;
 // moves this simple engine cannot run correctly
@@ -556,8 +558,13 @@ function themeFor(){ // which file(s) to try, best first
  q.push(MUSIC.normal);return q}
 function startMusic(files){
  fadeId++;bgmWant=true;bgm.volume=VOL;const q=[...files];
+ const id=fadeId;
  const next=()=>{const f=q.shift();if(!f){bgm.onerror=null;bgm.pause();return}
-  bgm.onerror=next;bgm.src=MUSIC_DIR+f;bgm.currentTime=0;bgm.play().catch(()=>{})};
+  let n=0;
+  const load=()=>{bgm.src=MUSIC_DIR+f;bgm.currentTime=0;bgm.play().catch(()=>{})};
+  // silent retry of the same track (0.5s, 1.5s) before falling back to the next one
+  bgm.onerror=()=>{if(id!=fadeId)return;if(n<2)setTimeout(()=>{if(id==fadeId)load()},[500,1500][n++]);else next()};
+  load()};
  next()}
 function stopMusic(fade=1400){
  bgmWant=false;const id=++fadeId;if(bgm.paused||!fade){bgm.pause();return}
