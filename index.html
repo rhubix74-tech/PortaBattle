@@ -166,6 +166,108 @@ button.on{background:linear-gradient(#ff7a6e,var(--red));color:#fff;border-color
 #moves>*,#switches>*{min-width:0}.mi span{white-space:nowrap}
 @media(max-width:520px){.cf{font-size:28px;min-height:150px}#moves[data-menu=fight]{grid-template-columns:1fr}.mvb{min-height:0}#wx{left:8px!important;top:auto!important;bottom:8px;transform:none!important}.info{width:190px}.mn{font-size:16px}.mvb .mi{gap:6px}#switches[data-menu=mon],#switches[data-menu=pouch]{grid-template-columns:1fr}}
 </style></head><body>
+<!-- MAELSTROM SOFTWARE SPLASH (start) -->
+<style id="mlstrm-style">
+#mlstrm-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vmin;
+  background:radial-gradient(ellipse at 50% 40%,#7b5cff 0%,#5b3fd6 40%,#3a2796 100%);color:#fff;overflow:hidden;
+  opacity:0;animation:mlstrm-in .6s ease forwards;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#mlstrm-splash.mlstrm-out{animation:mlstrm-out .8s ease forwards;pointer-events:none}
+@keyframes mlstrm-in{to{opacity:1}}
+@keyframes mlstrm-out{from{opacity:1}to{opacity:0}}
+#mlstrm-splash .mlstrm-streaks{position:absolute;inset:0;pointer-events:none;opacity:.5}
+#mlstrm-splash .mlstrm-streaks i{position:absolute;left:-30%;height:2px;width:30%;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:mlstrm-gust 2.2s linear infinite}
+@keyframes mlstrm-gust{from{transform:translateX(0)}to{transform:translateX(450%)}}
+#mlstrm-splash svg.mlstrm-logo{width:min(46vmin,300px);height:auto;overflow:visible;transform:scale(.3);opacity:0;animation:mlstrm-pop 1.1s cubic-bezier(.2,.9,.25,1.15) .15s forwards;filter:drop-shadow(0 10px 24px rgba(20,8,70,.55))}
+@keyframes mlstrm-pop{to{transform:scale(1);opacity:1}}
+#mlstrm-splash .mlstrm-band{transform-box:fill-box;transform-origin:center;animation:mlstrm-sway 1.1s ease-in-out infinite alternate}
+@keyframes mlstrm-sway{from{transform:translateX(calc(var(--a) * -1))}to{transform:translateX(var(--a))}}
+#mlstrm-splash .mlstrm-debris{transform-origin:100px 100px;animation:mlstrm-orbit 1.6s linear infinite}
+@keyframes mlstrm-orbit{to{transform:rotate(360deg)}}
+#mlstrm-splash .mlstrm-name{font-family:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,system-ui,sans-serif;font-weight:900;
+  font-size:clamp(26px,7.2vmin,64px);letter-spacing:.02em;text-align:center;line-height:1.05;text-shadow:0 4px 18px rgba(20,8,70,.5);
+  opacity:0;transform:translateY(14px);animation:mlstrm-rise .8s ease 1.1s forwards}
+@keyframes mlstrm-rise{to{opacity:1;transform:none}}
+#mlstrm-splash .mlstrm-hint{position:absolute;bottom:4vmin;font:600 13px system-ui,sans-serif;opacity:0;letter-spacing:.08em;text-transform:uppercase;animation:mlstrm-hint 1s ease 1.6s forwards}
+@keyframes mlstrm-hint{to{opacity:.6}}
+@media (prefers-reduced-motion:reduce){#mlstrm-splash .mlstrm-band,#mlstrm-splash .mlstrm-debris,#mlstrm-splash .mlstrm-streaks i{animation:none}}
+</style>
+<div id="mlstrm-splash" role="img" aria-label="Maelstrom Software">
+  <div class="mlstrm-streaks" aria-hidden="true">
+    <i style="top:12%;animation-delay:-.2s"></i><i style="top:24%;animation-delay:-1.4s;width:40%"></i><i style="top:38%;animation-delay:-.8s"></i>
+    <i style="top:56%;animation-delay:-1.9s;width:36%"></i><i style="top:70%;animation-delay:-.5s"></i><i style="top:84%;animation-delay:-1.2s;width:42%"></i>
+  </div>
+  <svg class="mlstrm-logo" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><linearGradient id="mlstrm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4c8ff"/></linearGradient></defs>
+    <g fill="#fff" opacity=".92">
+      <circle cx="52" cy="34" r="22"/><circle cx="82" cy="24" r="26"/><circle cx="118" cy="26" r="26"/><circle cx="148" cy="36" r="22"/><rect x="40" y="30" width="120" height="26" rx="13"/>
+    </g>
+    <path d="M44 52 Q100 66 156 52 L120 100 Q112 130 108 150 Q112 168 124 182 L112 188 Q92 170 94 148 Q96 124 84 100 Z" fill="url(#mlstrm-g)" opacity=".28"/>
+    <g fill="none" stroke="url(#mlstrm-g)" stroke-linecap="round">
+      <path class="mlstrm-band" style="--a:3px" d="M46 62 Q100 78 154 62" stroke-width="12"/>
+      <path class="mlstrm-band" style="--a:6px;animation-delay:-.2s" d="M54 80 Q102 94 148 80" stroke-width="12"/>
+      <path class="mlstrm-band" style="--a:8px;animation-delay:-.4s" d="M64 98 Q106 111 142 98" stroke-width="11.5"/>
+      <path class="mlstrm-band" style="--a:8px;animation-delay:-.6s" d="M76 115 Q110 126 138 115" stroke-width="11"/>
+      <path class="mlstrm-band" style="--a:6px;animation-delay:-.8s" d="M86 131 Q112 140 134 131" stroke-width="10"/>
+      <path class="mlstrm-band" style="--a:4px;animation-delay:-1s" d="M94 146 Q112 153 130 146" stroke-width="9"/>
+      <path class="mlstrm-band" style="--a:3px" d="M100 160 Q114 166 128 160" stroke-width="8"/>
+      <path class="mlstrm-band" style="--a:2px" d="M108 173 Q118 177 126 173" stroke-width="7"/>
+      <path class="mlstrm-band" style="--a:2px" d="M114 184 Q120 187 126 184" stroke-width="6"/>
+    </g>
+    <g class="mlstrm-debris" fill="#fff" opacity=".85" style="transform-origin:120px 160px">
+      <circle cx="70" cy="160" r="3"/><circle cx="172" cy="150" r="2.5"/><circle cx="130" cy="196" r="2"/><circle cx="96" cy="130" r="2.5"/>
+    </g>
+  </svg>
+  <div class="mlstrm-name">Maelstrom Software</div>
+  <div class="mlstrm-hint">tap to skip</div>
+</div>
+<script id="mlstrm-script">
+(function(){
+  var el=document.getElementById('mlstrm-splash'); if(!el) return;
+  var HOLD=4000, done=false, ctx=null, master=null, started=false, t0=Date.now();
+  function startWind(){
+    if(started) return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      ctx=ctx||new AC();
+      if(ctx.state==='suspended'){ctx.resume&&ctx.resume();}
+      if(ctx.state!=='running') return;
+      started=true;
+      var now=ctx.currentTime, len=ctx.sampleRate*2, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0), b0=0,b1=0,b2=0;
+      for(var i=0;i<len;i++){var w=Math.random()*2-1; b0=.99765*b0+w*.0990460; b1=.963*b1+w*.2965164; b2=.57*b2+w*1.0526913; d[i]=(b0+b1+b2+w*.1848)*.25;}
+      master=ctx.createGain(); master.gain.setValueAtTime(0,now); master.gain.linearRampToValueAtTime(.9,now+1.4); master.gain.setValueAtTime(.9,now+3.2); master.gain.linearRampToValueAtTime(0,now+4.8);
+      master.connect(ctx.destination);
+      function layer(freqA,freqB,freqC,q,gain,lfoRate,lfoDepth){
+        var s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.playbackRate.value=1;
+        var f=ctx.createBiquadFilter(); f.type='bandpass'; f.Q.value=q;
+        f.frequency.setValueAtTime(freqA,now); f.frequency.exponentialRampToValueAtTime(freqB,now+2); f.frequency.exponentialRampToValueAtTime(freqC,now+4.6);
+        var g=ctx.createGain(); g.gain.value=gain;
+        var lfo=ctx.createOscillator(); lfo.frequency.value=lfoRate; var ld=ctx.createGain(); ld.gain.value=gain*lfoDepth; lfo.connect(ld); ld.connect(g.gain); lfo.start(now);
+        s.connect(f); f.connect(g); g.connect(master); s.start(now); lfo.stop(now+5); s.stop(now+5);
+      }
+      layer(250,700,350,.7,1.6,.45,.5);   // body of the wind
+      layer(900,1700,1000,3.2,.5,.8,.6);  // whistling gusts
+      layer(120,220,140,.5,1.4,.25,.4);   // low rumble
+    }catch(e){}
+  }
+  function finish(){
+    if(done) return; done=true;
+    el.classList.add('mlstrm-out');
+    try{ if(master){var n=ctx.currentTime; master.gain.cancelScheduledValues(n); master.gain.setValueAtTime(master.gain.value,n); master.gain.linearRampToValueAtTime(0,n+.6);} }catch(e){}
+    setTimeout(function(){ try{el.remove();}catch(e){} try{var s=document.getElementById('mlstrm-style'); s&&s.remove();}catch(e){} try{master&&master.disconnect();}catch(e){} },900);
+    ['pointerdown','keydown','touchstart'].forEach(function(t){window.removeEventListener(t,unlock,true);});
+  }
+  function unlock(e){
+    if(!started){ startWind(); if(started){ return; } }
+    if(e && e.type!=='keydown'||(e&&e.type==='keydown')){ if(Date.now()-t0>500) finish(); }
+  }
+  el.addEventListener('click',function(){ startWind(); if(Date.now()-t0>500) finish(); });
+  ['pointerdown','keydown','touchstart'].forEach(function(t){window.addEventListener(t,unlock,true);});
+  startWind();               // works where autoplay is permitted
+  setTimeout(finish,HOLD);
+})();
+</script>
+<!-- MAELSTROM SOFTWARE SPLASH (end) -->
+
 <h1>PortaBattle</h1>
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
 <div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div></div>
