@@ -1235,7 +1235,7 @@ function applyField(){if(mode!="custom")return;
    The room creator's browser ("host", slot 0) runs the whole battle engine, with the guest's team as the foe. Each turn both players send a choice; the host
    simulates the turn and streams what happened (log lines, HP boxes, sprites, animations) plus a state snapshot to the guest, whose screen is a mirrored view.
    The Worker (portabattle-worker.js) only pairs players and relays messages. */
-const MP_URL="";   // paste your deployed worker URL here (or leave empty: the Online Duel screen asks for it once and remembers it)
+const MP_URL="https://portabattle.rhubix74.workers.dev";   // paste your deployed worker URL here (or leave empty: the Online Duel screen asks for it once and remembers it)
 let PV=null;       // active online match
 const MPS={prof:null,ws:null,pingT:null,stage:"off",queue:false,roster:[null,null],slot:0,size:3,code:"",ready:false};
 try{MPS.prof=JSON.parse(localStorage.getItem("pb_profile")||"null")}catch(e){}
