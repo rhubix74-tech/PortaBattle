@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortaBattle</title>
+<style>
+ html,body{height:100%;margin:0;background:#12151c;color:#dfe6f0;font:16px system-ui,sans-serif}
+ body{display:grid;place-items:center;text-align:center}
+ #msg small{display:block;opacity:.6;margin-top:6px}
+ a{color:#8cf}
+</style>
+</head>
+<body>
+<div id="msg">Loading PortaBattle…<small id="src"></small></div>
+<script>
+/* PortaBattle loader: pulls the game from jsDelivr (GitHub mirror) so this one small file can live anywhere.
+   jsDelivr serves .html as text/plain, so we can't just link to it: we fetch the text, point a <base> at the CDN
+   folder (so ./datamon, ./sprites and the .mp3 files resolve there) and write the page in. */
+const CFG={
+ user:"rhubix74-tech", repo:"PortaBattle", entry:"index.html",
+ // "main" = newest commit (CDN caches ~12h). A tag like "v1.0.0" or a commit hash is permanent and never changes.
+ // "" = jsDelivr's latest GitHub release. Override per visit with  loader.html?v=v1.0.0
+ ref:"main",
+ // jsDelivr mirrors, tried in order. If one is blocked or down, the next is used.
+ hosts:["cdn.jsdelivr.net","fastly.jsdelivr.net","gcore.jsdelivr.net","testingcf.jsdelivr.net"],
+ // last resort if every mirror fails (set to "" to disable)
+ pages:"https://rhubix74-tech.github.io/PortaBattle/"
+};
+const ref=new URLSearchParams(location.search).has("v")?new URLSearchParams(location.search).get("v"):CFG.ref;
+const base=h=>`https://${h}/gh/${CFG.user}/${CFG.repo}${ref?"@"+ref:""}/`;
+(async()=>{
+ for(const h of CFG.hosts){
+  document.getElementById("src").textContent=h+(ref?" @ "+ref:"");
+  try{
+   const r=await fetch(base(h)+CFG.entry,{cache:"no-cache"});
+   if(!r.ok)throw new Error(r.status);
+   let html=await r.text();
+   if(!/<html/i.test(html))throw new Error("not a page");
+   html=html.replace(/const HOST="[^"]*"/,'const HOST="."');           // always use the bundled datamon/ + sprites/
+   const tag=`<base href="${base(h)}">`;
+   html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+tag):tag+html;
+   document.open();document.write(html);document.close();
+   return;
+  }catch(e){console.warn("PortaBattle loader:",h,e)}
+ }
+ if(CFG.pages){location.replace(CFG.pages);return}
+ document.getElementById("msg").innerHTML='Could not load PortaBattle from jsDelivr.<small>Check your connection and try again, or <a href="">reload</a>.</small>';
+})();
+</script>
+</body>
+</html>
