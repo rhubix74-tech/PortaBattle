@@ -50,10 +50,12 @@ input,select{font:inherit;color:#eef;background:#2a2f42;border:1px solid #465;bo
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
 <div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div></div>
 <div id="setup" class="panel hide"><div id="setupTitle" style="font-weight:700;margin-bottom:6px"></div>
- <div class="row"><button id="menu1">◀ Menu</button><input id="q" placeholder="Search name or type"><select id="gen"><option value="0">All gens</option></select><select id="size"><option value="3">3 v 3</option><option value="6">6 v 6</option></select></div>
+ <div class="row"><button id="menu1">◀ Menu</button><input id="q" placeholder="Search name or type"><select id="gen"><option value="0">All gens</option></select><select id="size"><option value="1">1 v 1</option><option value="2">2 v 2</option><option value="3" selected>3 v 3</option><option value="4">4 v 4</option><option value="5">5 v 5</option><option value="6">6 v 6</option></select><select id="fsize" class="hide"><option value="1">Foe: 1</option><option value="2">Foe: 2</option><option value="3" selected>Foe: 3</option><option value="4">Foe: 4</option><option value="5">Foe: 5</option><option value="6">Foe: 6</option></select></div>
+ <div class="cuonly row" style="margin:6px 0"><button id="sideMe" class="on">Your team</button><button id="sideFoe">Opponent</button><select id="foeMode"><option value="random">Opponent: random team</option><option value="manual">Opponent: I pick</option></select></div>
  <div id="team"></div>
  <div class="slot" id="bag"><b>Bag (3 items)</b></div>
  <div id="roster"></div>
+ <div id="cextra" class="cuonly"></div>
  <div class="row"><button id="rand">Random team</button><button id="go" disabled>Start battle</button><span id="count"></span></div>
 </div>
 <div id="chpanel" class="panel hide"></div>
@@ -70,7 +72,7 @@ const COL="#999977 #ee7733 #5588ee #ddbb22 #66bb44 #77cccc #bb3322 #993399 #ccaa
 const CHART={normal:["","rock steel","ghost"],fire:["grass ice bug steel","fire water rock dragon",""],water:["fire ground rock","water grass dragon",""],electric:["water flying","electric grass dragon","ground"],grass:["water ground rock","fire grass poison flying bug dragon steel",""],ice:["grass ground flying dragon","fire water ice steel",""],fighting:["normal ice rock dark steel","poison flying psychic bug fairy","ghost"],poison:["grass fairy","poison ground rock ghost","steel"],ground:["fire electric poison rock steel","grass bug","flying"],flying:["grass fighting bug","electric rock steel",""],psychic:["fighting poison","psychic steel","dark"],bug:["grass psychic dark","fire fighting poison flying ghost steel fairy",""],rock:["fire ice flying bug","fighting ground steel",""],ghost:["psychic ghost","dark","normal"],dragon:["dragon","steel","fairy"],dark:["psychic ghost","fighting dark fairy",""],steel:["ice rock fairy","fire water electric steel",""],fairy:["fighting dragon dark","fire poison steel",""]};
 const eff=(a,d)=>d.reduce((m,t)=>{const[s,w,z]=CHART[a].split?[]:CHART[a].map(x=>x.split(" "));return m*(z.includes(t)?0:s.includes(t)?2:w.includes(t)?.5:1)},1);
 const g5t=p=>p.types.map(t=>t.toLowerCase());
-const HOST="https://play.pokemonshowdown.com",M={};
+const HOST=".",M={};
 const DATA=HOST=="."?"./datamon":HOST+"/data"; // local copy lives in ./datamon, remote data lives at /data
 let DEX=[],LEARN,RAW;
 const toID=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -114,7 +116,8 @@ const NATTAB={1:{2:"Lonely",5:"Brave",3:"Adamant",4:"Naughty"},2:{1:"Bold",5:"Re
 for(const p in NATTAB)for(const m in NATTAB[p])NAT[NATTAB[p][m]]=[+p,+m];
 const NATLIST=Object.keys(NAT).sort(),natTxt=n=>n+(NAT[n][0]?` (+${SL[NAT[n][0]]} -${SL[NAT[n][1]]})`:"");
 const autoNature=d=>{const ph=d.base[1]>=d.base[3],off=ph?1:3,un=ph?3:1;return NATTAB[[off,off,5,5,2,4][rnd(6)]][un]};
-const calc=(d,nat)=>{const bs=d.base,nt=NAT[nat]||[0,0],n=i=>Math.floor((Math.floor((2*bs[i]+31+21)*100/100)+5)*(nt[0]==i?110:nt[1]==i?90:100)/100),st=[Math.floor((2*bs[0]+31+21)*100/100)+110,n(1),n(2),n(3),n(4),n(5)];if(d.id=="shedinja")st[0]=1;return st};
+const LV=m=>Math.floor(2*(m.lv||100)/5)+2;
+const calc=(d,nat,ev,iv,lv)=>{ev=ev||[85,85,85,85,85,85];iv=iv||[31,31,31,31,31,31];lv=lv||100;const bs=d.base,nt=NAT[nat]||[0,0],b=i=>Math.floor((2*bs[i]+iv[i]+(ev[i]>>2))*lv/100),n=i=>Math.floor((b(i)+5)*(nt[0]==i?110:nt[1]==i?90:100)/100),st=[b(0)+lv+10,n(1),n(2),n(3),n(4),n(5)];if(d.id=="shedinja")st[0]=1;return st};
 // Z-Moves
 const ZNAME={normal:"Breakneck Blitz",fire:"Inferno Overdrive",water:"Hydro Vortex",electric:"Gigavolt Havoc",grass:"Bloom Doom",ice:"Subzero Slammer",fighting:"All-Out Pummeling",poison:"Acid Downpour",ground:"Tectonic Rage",flying:"Supersonic Skystrike",psychic:"Shattered Psyche",bug:"Savage Spin-Out",rock:"Continental Crush",ghost:"Never-Ending Nightmare",dragon:"Devastating Drake",dark:"Black Hole Eclipse",steel:"Corkscrew Crash",fairy:"Twinkle Tackle"};
 const zPow=p=>p<=55?100:p<=65?120:p<=75?140:p<=85?160:p<=95?175:p<=100?180:p<=110?185:p<=125?190:p<=130?195:200;
@@ -195,7 +198,7 @@ function sprite(el,d,side,animated){
 /* ---------- setup ---------- */
 let picks=[],P,E,busy=false,over=false;
 const badge=t=>`<span class="t" style="background:${COL[TYPES.indexOf(t)]}">${t}</span>`;
-const size=()=>+$("#size").value,used=()=>picks.reduce((a,p)=>a+cost(p.d),0);
+const size=()=>+(side=="foe"&&mode!="ch"?$("#fsize"):$("#size")).value,used=()=>picks.reduce((a,p)=>a+cost(p.d),0);
 const cards=new Map;
 function roster(){
  const q=$("#q").value.trim().toLowerCase(),g=+$("#gen").value;let n=0;
@@ -204,17 +207,18 @@ function roster(){
  for(const[d,b]of cards){const k=picks.findIndex(p=>p.d==d),show=(mode!="ch"||!isLeg(d))&&(!g||d.gen==g)&&(!q||d.n.toLowerCase().includes(q)||d.types.includes(q));
   b.className="card"+(k>=0?" on":"")+(show?"":" hide");b.children[1].textContent=(k>=0?k+1+". ":"")+d.n+(fusion(d)?" (×2)":"");n+=show}
  $("#count").textContent=`${n} shown · ${used()}/${size()} slots`;
- $("#go").disabled=used()!=size()||!picks.length;
+ $("#go").disabled=!ready();
 }
 function teamUI(){
  $("#team").innerHTML="";
  picks.forEach(p=>{const row=document.createElement("div");row.className="slot";row.innerHTML=`<b>${p.d.n}</b>`+(fusion(p.d)?'<span class="t" style="background:#c63">🔗 fusion: counts as 2</span>':"");
   const mk=(opts,val,fn)=>{const s=document.createElement("select");for(const[v,t]of opts)s.add(new Option(t,v));s.value=val;s.onchange=()=>fn(s.value);row.append(s)};
   mk(p.d.abs.map(a=>[a,a+(AB.has(toID(a))?"":" (no effect)")]),p.ab,v=>p.ab=v);mk(NATLIST.map(n=>[n,natTxt(n)]),p.nat,v=>p.nat=v);
-  itemSel(row,p.item,v=>{const old=p.item;p.item=v;if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}teamUI()});if(MEGA[p.d.id]?.some(x=>x.item==p.item)){const ev=MEGA[p.d.id].find(x=>x.item==p.item);row.insertAdjacentHTML("beforeend",ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
+  itemSel(row,p.item,v=>{const old=p.item;p.item=v;if(R.itemClause&&v&&picks.some(q=>q!=p&&q.item==v)){p.item=old;alert("Item Clause: no duplicate held items on a team.")}else if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}teamUI()});if(MEGA[p.d.id]?.some(x=>x.item==p.item)){const ev=MEGA[p.d.id].find(x=>x.item==p.item);row.insertAdjacentHTML("beforeend",ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
   const all=pool(p.d).sort((a,b)=>M[a].n.localeCompare(M[b].n));
   p.moves.forEach((id,k)=>{const s=document.createElement("select");for(const x of all)s.add(new Option(`${M[x].n} (${M[x].type} ${M[x].pow||"status"})`,x));s.value=id;
    s.onchange=()=>{if(p.moves.includes(s.value))s.value=p.moves[k];else p.moves[k]=s.value};row.append(s)});
+  row.append(advBox(p));
   $("#team").append(row)});
 }
 const autoItem=(d,mv)=>{if(MEGA[d.id]&&Math.random()<.5)return MEGA[d.id][rnd(MEGA[d.id].length)].item;const ph=d.base[1]>=d.base[3],r=[ph?"choiceband":"choicespecs","lifeorb","leftovers","sitrusberry","focussash","expertbelt","choicescarf",TOI[M[mv[0]]?.type]||"leftovers",ZOI[M[mv[0]]?.type]||"leftovers",d.full?"rockyhelmet":"eviolite"];if(d.types.includes("poison"))r.push("blacksludge");const k=DIFF.noChoice?r.filter(i=>!/^choice/.test(i)):r;return k[rnd(k.length)]};
@@ -232,8 +236,8 @@ function randomTeam(center,n=size()){const lo=center?center-50:470,hi=center?cen
   if(out.length==n)return limitMega(out)}
  const out=[];while(out.length<n){const d=c[rnd(c.length)];if(!out.some(p=>p.d==d))out.push(newPick(d))}return limitMega(out)}
 $("#rand").onclick=()=>{picks=randomTeam();roster();teamUI()};
-function make({d,moves,ab,item,nat}){const ph=d.base[1]>=d.base[3];nat=nat||autoNature(d);const st=calc(d,nat); // Lv100, 31 IVs, 84 EVs
- return{d,ph,nat,moves,ab:toID(ab||""),abn:ab||"—",item:item||"",max:st[0],hp:st[0],atk:st[1],def:st[2],spa:st[3],spd:st[4],spe:st[5],st:null,slp:0,tox:0,conf:0,b:{atk:0,def:0,spa:0,spd:0,spe:0}}}
+function make({d,moves,ab,item,nat,ev,iv,lv}){const ph=d.base[1]>=d.base[3];nat=nat||autoNature(d);const st=calc(d,nat,ev,iv,lv); // Lv100, 31 IVs, 84 EVs
+ return{d,ph,nat,ev,iv,lv:lv||100,moves,ab:toID(ab||""),abn:ab||"—",item:item||"",max:st[0],hp:st[0],atk:st[1],def:st[2],spa:st[3],spd:st[4],spe:st[5],st:null,slp:0,tox:0,conf:0,b:{atk:0,def:0,spa:0,spd:0,spe:0}}}
 const mkSide=(t,who)=>({team:t.map(make),i:0,who,hz:{sr:0,sp:0,ts:0},scr:{reflect:0,lightscreen:0}});
 /* ---------- battle music ---------- */
 // Put the mp3 files in this folder (relative to this html file). "" = same folder as the html, e.g. use "music/" for a subfolder.
@@ -467,12 +471,20 @@ function setEnv(){let i;do i=rnd(ENVS.length);while(i==lastEnv&&ENVS.length>1);l
  return e.n}
 
 async function beginBattle(){
- over=false;busy=true;W={t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;
+ over=false;busy=true;W=mode=="custom"&&FLD.wx?{t:FLD.wx,n:Infinity}:{t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;
  $("#log").innerHTML="";for(const x of["#home","#setup","#chpanel","#again"])$(x).classList.add("hide");$("#battle").classList.remove("hide");
  drawMon(P,1);drawMon(E,2);say(`📍 <i>${setEnv()}</i>`);startMusic(themeFor());if(mode=="ch")say(`<b>${CH.label}</b> wants to battle!`);
  say(`Foe sent out <b>${cur(E).d.n}</b>! Go, <b>${cur(P).d.n}</b>!`);controls();
- await enter(P);await enter(E);await endCheck();busy=false;controls()}
-$("#go").onclick=()=>{if(mode=="ch")return startChallenge();DIFF=dEff(DK,size());P=mkSide(picks,"");P.bag=[...bagPick];E=mkSide(randomTeam(Math.min(620,Math.max(360,Math.round(picks.reduce((a,p)=>a+p.d.base.reduce((x,y)=>x+y),0)/picks.length)+DIFF.custOff))),"The foe's ");scaleFoe(E);beginBattle()};
+ await enter(P);await enter(E);applyField();await endCheck();busy=false;controls()}
+$("#go").onclick=()=>{if(mode=="ch")return startChallenge();
+ teams[side]=picks;DIFF=dEff(DK,+$("#size").value);
+ const cl=t=>{const seen=new Set;return t.map(p=>{const q={...p,moves:[...p.moves]};if(R.flat)q.lv=R.flat;
+  if(!R.items||(!R.mega&&(MEGA[q.d.id]?.some(x=>x.item==q.item)||ZC[q.item])))q.item="";
+  if(R.itemClause&&q.item){if(seen.has(q.item))q.item="";else seen.add(q.item)}return q})};
+ const me=cl(teams.me);let foe;
+ if(foeManual())foe=cl(teams.foe);
+ else{const avg=Math.round(me.reduce((a,p)=>a+p.d.base.reduce((x,y)=>x+y),0)/me.length);foe=cl(randomTeam(Math.min(620,Math.max(360,avg+DIFF.custOff)),+$("#fsize").value))}
+ P=mkSide(me,"");P.bag=R.bag?[...bagPick]:[];E=mkSide(foe,"The foe's ");if(!foeManual())scaleFoe(E);beginBattle()};
 $("#again").onclick=()=>{stopMusic(0);P=E=null;$("#battle").classList.add("hide");$("#setup").classList.remove("hide");roster()};
 
 /* ---------- battle (Gen 7 rules) ---------- */
@@ -483,7 +495,7 @@ const cur=s=>s.team[s.i],num=s=>s==P?1:2,opp=s=>s==P?E:P,sideOf=m=>P.team.includ
 const say=t=>{const l=$("#log");l.insertAdjacentHTML("beforeend",`<div>${t}</div>`);l.scrollTop=l.scrollHeight};
 function drawMon(s,n){const el=$("#m"+n);el.className="mon";sprite(el,cur(s).d,n==1?"back":"front",true);if(cur(s).hp<=0)el.classList.add("ko");info(s)}
 function info(s){const m=cur(s),pc=Math.max(0,m.hp/m.max*100),bs=Object.entries(m.b).filter(x=>x[1]).map(([k,v])=>k+(v>0?"+":"")+v).join(" ");
- $("#i"+num(s)).innerHTML=`<b>${m.d.n}</b> ${m.st?`<span class="t" style="background:#a35">${m.st.toUpperCase()}</span>`:""}${m.conf?`<span class="t" style="background:#a63">CONF</span>`:""}<div class="bar"><i style="width:${pc}%;background:${pc>50?"#3b5":pc>20?"#da2":"#d33"}"></i></div>${Math.ceil(m.hp)}/${m.max} · ${s.team.map(x=>x.hp>0?"●":"○").join("")}<div style="font-size:11px">${bs}</div><div style="font-size:11px;opacity:.7">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div>`;
+ $("#i"+num(s)).innerHTML=`<b>${m.d.n}</b> ${m.st?`<span class="t" style="background:#a35">${m.st.toUpperCase()}</span>`:""}${m.conf?`<span class="t" style="background:#a63">CONF</span>`:""}<div class="bar"><i style="width:${pc}%;background:${pc>50?"#3b5":pc>20?"#da2":"#d33"}"></i></div>${Math.ceil(m.hp)}/${m.max} · ${s.team.map(x=>x.hp>0?"●":"○").join("")}<div style="font-size:11px">${bs}</div><div style="font-size:11px;opacity:.7">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}${m.lv!=100?" · Lv"+m.lv:""}</div>`;
  const w=$("#wx");w.style.display=W.t?"":"none";w.textContent=W.t?WN[W.t]+(W.n<99?` (${W.n})`:""):""}
 const stage=n=>n>=0?(2+n)/2:2/(2-n),grd=m=>!m.d.types.includes("flying")&&m.ab!="levitate"&&m.item!="airballoon";
 // Fixed-point modifiers like the games: values are n/4096, chained with (a*b+2048)>>12, applied with round-half-down.
@@ -505,7 +517,7 @@ function dmg(a,d,mv,roll=true){ // Showdown/Gen 7 order: base, weather, crit, ra
  if(a.ab=="technician"&&mv.pow<=60)bp(6144);if(a.ab=="ironfist"&&mv.punch)bp(4915);if(a.ab=="reckless"&&mv.recoil)bp(4915);if(a.ab=="sheerforce"&&mv.sec)bp(5325);
  if(a.ab=="flashfire"&&a.ff&&ty=="fire")bp(6144);if(TBT[Li]==ty)bp(4915);if(GEM[Li]==ty)bp(5325);if(Li=="muscleband"&&ph||Li=="wiseglasses"&&!ph)bp(4505);
  const p=Math.max(1,pr(mv.pow,bm));
- let v=Math.floor(Math.floor(Math.floor(42*p*A)/D)/50)+2;   // floor(floor(floor(2L/5+2)*P*A)/D)/50)+2
+ let v=Math.floor(Math.floor(Math.floor(LV(a)*p*A)/D)/50)+2;   // floor(floor(floor(2L/5+2)*P*A)/D)/50)+2
  if(W.t=="rain"&&ty=="water"||W.t=="sun"&&ty=="fire")v=pr(v,6144);else if(W.t=="rain"&&ty=="fire"||W.t=="sun"&&ty=="water")v=pr(v,2048);
  if(cs)v=Math.floor(v*1.5);                                   // Gen 6+: crits are x1.5
  v=Math.floor(v*(roll?85+rnd(16):92)/100);                    // random 85-100%
@@ -525,7 +537,7 @@ const AIM={limber:["par"],insomnia:["slp"],vitalspirit:["slp"],waterveil:["brn"]
 const ABS={waterabsorb:["water","h"],dryskin:["water","h"],stormdrain:["water","spa"],voltabsorb:["electric","h"],lightningrod:["electric","spa"],motordrive:["electric","spe"],sapsipper:["grass","atk"],flashfire:["fire","ff"]};
 const WORD={brn:"was burned",par:"is paralyzed",psn:"was poisoned",tox:"was badly poisoned",frz:"was frozen solid",slp:"fell asleep"};
 const pri=(m,mv)=>(mv.pri||0)+(m.ab=="prankster"&&mv.cat=="x"?1:0);
-function inflict(s,st,loud){const m=cur(s);if(m.st||m.hp<=0||IMMUNE[st].some(t=>m.d.types.includes(t))||(AIM[m.ab]||[]).includes(st)||st=="frz"&&W.t=="sun"){if(loud)say("But it failed!");return}m.st=st;if(st=="slp")m.slp=1+rnd(3);m.tox=0;say(`${name(s)} ${WORD[st]}!`);info(s);items(s)}
+function inflict(s,st,loud){const m=cur(s);if(st=="slp"&&mode=="custom"&&R.sleep&&s.team.some(x=>x!=m&&x.hp>0&&x.st=="slp")){if(loud)say("But it failed! (Sleep Clause)");return}if(m.st||m.hp<=0||IMMUNE[st].some(t=>m.d.types.includes(t))||(AIM[m.ab]||[]).includes(st)||st=="frz"&&W.t=="sun"){if(loud)say("But it failed!");return}m.st=st;if(st=="slp")m.slp=1+rnd(3);m.tox=0;say(`${name(s)} ${WORD[st]}!`);info(s);items(s)}
 function hurt(s,v,direct){const m=cur(s);
  if(direct&&v>=m.hp){if(m.hp==m.max&&(m.item=="focussash"||m.ab=="sturdy")){v=m.hp-1;if(m.item=="focussash"){m.item="";say(`${name(s)} hung on using its Focus Sash!`)}else say(`${name(s)} endured the hit!`)}
   else if(m.item=="focusband"&&Math.random()<.1){v=m.hp-1;say(`${name(s)} hung on using its Focus Band!`)}}
@@ -557,7 +569,7 @@ async function act(s,t,mv){
  if(a.st=="slp"){if(a.slp-->0){say(`${name(s)} is fast asleep.`);return wait(600)}a.st=null;say(`${name(s)} woke up!`);info(s)}
  if(a.st=="frz"){if(Math.random()>.2){say(`${name(s)} is frozen!`);return wait(600)}a.st=null;say(`${name(s)} thawed out!`);info(s)}
  if(a.st=="par"&&Math.random()<.25){say(`${name(s)} is fully paralyzed!`);return wait(600)}
- if(a.conf){if(--a.conf<=0)say(`${name(s)} snapped out of its confusion!`);else{say(`${name(s)} is confused!`);if(Math.random()<1/3){hurt(s,Math.max(1,Math.floor((Math.floor(Math.floor(42*40*stat(a,"atk"))/stat(a,"def"))/50+2)*(85+rnd(16))/100)));say("It hurt itself in its confusion!");await faintCheck(s);return wait(500)}}}
+ if(a.conf){if(--a.conf<=0)say(`${name(s)} snapped out of its confusion!`);else{say(`${name(s)} is confused!`);if(Math.random()<1/3){hurt(s,Math.max(1,Math.floor((Math.floor(Math.floor(LV(a)*40*stat(a,"atk"))/stat(a,"def"))/50+2)*(85+rnd(16))/100)));say("It hurt itself in its confusion!");await faintCheck(s);return wait(500)}}}
  if(mv.z)say(`${name(s)} surrounded itself with its Z-Power!`);
  say(`${name(s)} used <b>${mv.z?"⚡ ":""}${mv.n}</b>!`);
  if(mv.prot){if(Math.random()<1/3**(a.pc||0)){a.prot=true;a.pc=(a.pc||0)+1;say(`${name(s)} protected itself!`)}else{a.pc=0;say("But it failed!")}return wait(400)}
@@ -669,7 +681,7 @@ let megaSel=false,zSel=false;
 const canMega=m=>m.hp>0&&!m.mega&&!!MEGA[m.d.id]?.some(x=>x.item==m.item);
 async function megaEvo(s){const m=cur(s),e=MEGA[m.d.id]?.find(x=>x.item==m.item);if(!e||s.megaUsed||m.mega)return;
  s.megaUsed=true;const K=["atk","def","spa","spd","spe"];m.mega={t:2,d:m.d,ab:m.ab,abn:m.abn,st:K.map(k=>m[k])};
- const dm=e.dex,st=calc(dm,m.nat);K.forEach((k,i)=>m[k]=st[i+1]);m.d=dm;m.abn=dm.abs[0]||m.abn;m.ab=toID(m.abn);
+ const dm=e.dex,st=calc(dm,m.nat,m.ev,m.iv,m.lv);K.forEach((k,i)=>m[k]=st[i+1]);m.d=dm;m.abn=dm.abs[0]||m.abn;m.ab=toID(m.abn);
  say(`${s.who}${m.mega.d.n} ${dm.forme=="Primal"?"underwent Primal Reversion":dm.forme=="Ultra"?"unleashed Ultra Burst":"Mega Evolved"} into <b>${dm.n}</b>! (2 turns)`);
  drawMon(s,num(s));const pw={desolateland:"sun",primordialsea:"rain"}[m.ab];if(pw&&W.t!=pw)setW(pw,Infinity);await wait(600)}
 function unmega(s,q,m=cur(s)){if(!m.mega)return;const o=m.mega,K=["atk","def","spa","spd","spe"];K.forEach((k,i)=>m[k]=o.st[i]);m.d=o.d;m.ab=o.ab;m.abn=o.abn;m.mega=null;if(!q){say(`${name(s)} returned to its normal form.`);drawMon(s,num(s))}}
@@ -740,12 +752,12 @@ const ROUTE="fight fight shop fight fight shop fight fight shop boss".split(" ")
 const TN=["Youngster Joey","Lass Haley","Hiker Dale","Ace Trainer Rin","Veteran Gus","Elite Trainer Vera"];
 const isLeg=d=>(d.tags||[]).some(t=>/Legendary|Mythical|Ultra Beast|Paradox/.test(t));
 const PRICE={potion:150,superpotion:350,hyperpotion:700,maxpotion:1200,fullrestore:1800,freshwater:200,sodapop:250,lemonade:300,moomoomilk:350,berryjuice:100,sweetheart:100,energypowder:200,energyroot:500,antidote:100,parlyzheal:100,awakening:100,burnheal:100,iceheal:100,fullheal:300,revive:1500,maxrevive:3000,revivalherb:2000,xattack:350,xdefense:350,xspatk:350,xspdef:350,xspeed:350,direhit:300,oranberry:120,sitrusberry:400,lumberry:350,cheriberry:150,chestoberry:150,pechaberry:150,rawstberry:150,aspearberry:150,persimberry:150};
-function showSetup(m){mode=m;$("#home").classList.add("hide");$("#setup").classList.remove("hide");
+function showSetup(m){teams[side]=picks;side="me";picks=teams.me;mode=m;$("#home").classList.add("hide");$("#setup").classList.remove("hide");
  $("#setupTitle").textContent=m=="ch"?"Challenge: pick your team of 3 (no legendaries)":"Custom Battle";
- $("#size").classList.toggle("hide",m=="ch");$("#bag").classList.toggle("hide",m=="ch");$("#go").textContent=m=="ch"?"Start challenge":"Start battle";
+ syncSetup();$("#go").textContent=m=="ch"?"Start challenge":"Start battle";
  if(m=="ch"){$("#size").value="3";picks=picks.filter(p=>!isLeg(p.d)).slice(0,3)}
  roster();teamUI()}
-$("#hCustom").onclick=()=>showSetup("custom");const startCh=n=>{mode="ch";$("#size").value=String(n);picks=randomTeam(null,n);$("#home").classList.add("hide");startChallenge(n)};
+$("#hCustom").onclick=()=>showSetup("custom");const startCh=n=>{mode="ch";teams[side]=picks;side="me";$("#size").value=String(n);picks=randomTeam(null,n);teams.me=picks;$("#home").classList.add("hide");startChallenge(n)};
 $("#hCh").onclick=()=>startCh(3);$("#hCh6").onclick=()=>startCh(6);
 $("#menu1").onclick=()=>{$("#setup").classList.add("hide");$("#home").classList.remove("hide")};
 // Silent difficulty: foes lean toward types that threaten your current team; the lean grows each trainer.
@@ -833,8 +845,65 @@ let DK="normal",DIFF=DIFFS.normal;
 const dEff=(k,n)=>({...DIFFS[k],...(n==6?DIFFS[k].six:{})}); // 6v6 runs use the "six" overrides
 function scaleFoe(side){const f=mode=="ch"?DIFF.fstat:DIFF.cfstat;for(const m of side.team){m.fx=f;if(m.d.id!="shedinja")m.max=m.hp=Math.round(m.max*f)}}
 function setDiff(k){if(!DIFFS[k])k="normal";DK=k;DIFF=dEff(k,3);try{localStorage.setItem("diff",k)}catch(e){}
- $("#diffdesc").textContent=DIFF.desc;for(const b of $("#diffrow").children)b.classList.toggle("on",b.dataset.k==k)}
+ $("#diffdesc").textContent=DIFF.desc;if($("#rdiff"))$("#rdiff").value=k;for(const b of $("#diffrow").children)b.classList.toggle("on",b.dataset.k==k)}
 for(const k in DIFFS){const b=document.createElement("button");b.textContent=DIFFS[k].label;b.dataset.k=k;b.onclick=()=>setDiff(k);$("#diffrow").append(b)}
 try{const sv=localStorage.getItem("diff");setDiff(sv||(localStorage.getItem("easy")=="1"?"easy":"normal"))}catch(e){setDiff("normal")}
+
+/* ---------- precise custom battle setup ---------- */
+let side="me";const teams={me:[],foe:[]},R={mega:true,items:true,bag:true,itemClause:false,sleep:false,flat:0},FLD={wx:"",me:{},foe:{}};
+const foeManual=()=>$("#foeMode").value=="manual",usedOf=t=>t.reduce((a,p)=>a+cost(p.d),0);
+const ready=()=>{if(mode=="ch")return used()==size()&&picks.length>0;const me=side=="me"?picks:teams.me,fo=side=="foe"?picks:teams.foe;
+ return me.length>0&&usedOf(me)==+$("#size").value&&(!foeManual()||(fo.length>0&&usedOf(fo)==+$("#fsize").value))};
+function syncSetup(){const cu=mode!="ch";for(const e of document.querySelectorAll(".cuonly"))e.classList.toggle("hide",!cu);
+ $("#size").classList.toggle("hide",!cu||side=="foe");$("#fsize").classList.toggle("hide",!cu||side=="me");$("#bag").classList.toggle("hide",!cu||side=="foe");
+ $("#sideMe").classList.toggle("on",side=="me");$("#sideFoe").classList.toggle("on",side=="foe");
+ $("#setupTitle").textContent=cu?"Custom Battle — editing "+(side=="me"?"your team":"the opponent's team"):$("#setupTitle").textContent}
+function setSide(n){teams[side]=picks;side=n;if(n=="foe")$("#foeMode").value="manual";picks=teams[n];syncSetup();roster();teamUI()}
+$("#sideMe").onclick=()=>setSide("me");$("#sideFoe").onclick=()=>setSide("foe");$("#foeMode").onchange=()=>{syncSetup();roster()};
+$("#fsize").onchange=$("#size").onchange;
+const EVN=["HP","Atk","Def","SpA","SpD","Spe"],PRESET={flat:[85,85,85,85,85,85],phys:[0,252,0,0,4,252],spec:[0,0,0,252,4,252],bulk:[252,0,128,0,128,0],none:[0,0,0,0,0,0]};
+function advBox(p){const ev=p.ev||(p.ev=[85,85,85,85,85,85]),iv=p.iv||(p.iv=[31,31,31,31,31,31]),det=document.createElement("details"),sm=document.createElement("summary"),sum=()=>ev.reduce((a,b)=>a+b,0);
+ det.style.flexBasis="100%";det.open=!!p.open;det.ontoggle=()=>p.open=det.open;const upd=()=>sm.textContent=`Build · Lv${p.lv||100} · EVs ${sum()}/510`;upd();det.append(sm);
+ const mk=(t,v,min,max,fn)=>{const w=document.createElement("label");w.style.cssText="display:flex;flex-direction:column;font-size:11px;opacity:.9";const i=document.createElement("input");i.type="number";i.min=min;i.max=max;i.value=v;i.style.cssText="width:62px;padding:3px";i.oninput=()=>fn(i);w.append(t,i);return w};
+ const r1=document.createElement("div");r1.className="row";r1.style.margin="6px 0";
+ r1.append(mk("Level",p.lv||100,1,100,i=>{p.lv=Math.max(1,Math.min(100,+i.value||100));upd()}));
+ const ps=document.createElement("select");for(const[v,t]of[["","EV preset…"],["flat","Balanced (85 each)"],["phys","Physical sweeper"],["spec","Special sweeper"],["bulk","Bulky"],["none","No EVs"]])ps.add(new Option(t,v));
+ ps.onchange=()=>{if(PRESET[ps.value]){p.ev=[...PRESET[ps.value]];p.open=true;teamUI()}};r1.append(ps);det.append(r1);
+ const r2=document.createElement("div"),r3=document.createElement("div");r2.className=r3.className="row";r3.style.marginTop="4px";
+ EVN.forEach((n,i)=>{r2.append(mk("EV "+n,ev[i],0,252,inp=>{let v=Math.max(0,Math.min(252,+inp.value||0));v=Math.min(v,510-(sum()-ev[i]));ev[i]=v;inp.value=v;upd()}));
+  r3.append(mk("IV "+n,iv[i],0,31,inp=>{iv[i]=Math.max(0,Math.min(31,+inp.value||0));inp.value=iv[i]}))});
+ det.append(r2,r3);return det}
+function exportTeam(t){return t.map(p=>{const ev=p.ev||[85,85,85,85,85,85],iv=p.iv||[31,31,31,31,31,31],j=(a,def)=>EVN.map((n,i)=>a[i]!=def?a[i]+" "+n:"").filter(Boolean).join(" / "),e=j(ev,0),v=j(iv,31);
+ return`${p.d.n}${p.item?" @ "+ITEMS[p.item][0]:""}\nAbility: ${p.ab}\nLevel: ${p.lv||100}\n${e?"EVs: "+e+"\n":""}${p.nat} Nature\n${v?"IVs: "+v+"\n":""}${p.moves.map(m=>"- "+M[m].n).join("\n")}`}).join("\n\n")}
+function importTeam(txt){const out=[];
+ for(const blk of txt.split(/\n\s*\n/)){const L=blk.trim().split("\n").map(x=>x.trim());if(!L[0])continue;
+  const head=L[0].replace(/\s*\((M|F)\)\s*/,"").split(" @ "),nm=head[0].replace(/^.*\((.+)\)$/,"$1").trim(),d=DEX.find(x=>toID(x.n)==toID(nm));if(!d)continue;
+  const p=newPick(d),ok=new Set(pool(d));p.moves=[];p.ev=[0,0,0,0,0,0];p.iv=[31,31,31,31,31,31];
+  if(head[1]){const it=Object.keys(ITEMS).find(i=>toID(ITEMS[i][0])==toID(head[1]));p.item=it||""}
+  for(const l of L.slice(1)){let m;
+   if(m=l.match(/^Ability:\s*(.+)/i)){const a=d.abs.find(x=>toID(x)==toID(m[1]));if(a)p.ab=a}
+   else if(m=l.match(/^Level:\s*(\d+)/i))p.lv=Math.max(1,Math.min(100,+m[1]));
+   else if(m=l.match(/^(EVs|IVs):\s*(.+)/i)){const arr=/^e/i.test(m[1])?p.ev:p.iv;for(const part of m[2].split("/")){const q=part.trim().match(/^(\d+)\s+(\w+)/);if(q){const i=EVN.findIndex(n=>n.toLowerCase()==q[2].toLowerCase());if(i>=0)arr[i]=Math.min(+q[1],arr==p.ev?252:31)}}}
+   else if(m=l.match(/^(\w+)\s+Nature/i)){const n=NATLIST.find(x=>x.toLowerCase()==m[1].toLowerCase());if(n)p.nat=n}
+   else if(l[0]=="-"){const id=toID(l.slice(1).replace(/\/.*$/,""));if(M[id]&&ok.has(id)&&p.moves.length<4&&!p.moves.includes(id))p.moves.push(id)}}
+  for(const id of autoMoves(d))if(p.moves.length<4&&!p.moves.includes(id))p.moves.push(id);
+  out.push(p)}
+ return out}
+function applyField(){if(mode!="custom")return;
+ for(const[s,k]of[[P,"me"],[E,"foe"]]){const f=FLD[k];s.hz={sr:+f.sr||0,sp:+f.sp||0,ts:+f.ts||0};s.scr={reflect:f.reflect?5:0,lightscreen:f.lightscreen?5:0}}
+ if(FLD.wx)say(WMSG[FLD.wx]);if(FLD.me.sr||FLD.me.sp||FLD.me.ts||FLD.foe.sr||FLD.foe.sp||FLD.foe.ts)say("Hazards are set on the field.")}
+(function(){const c=$("#cextra");
+ c.innerHTML=`<details><summary>Rules</summary><div class="row" id="rules" style="margin:6px 0"></div></details><details><summary>Starting field</summary><div id="fld" style="margin:6px 0"></div></details><details><summary>Import / Export team (Showdown format)</summary><textarea id="io" rows="8" placeholder="Paste a Showdown team here, or press Export" style="width:100%;margin:6px 0;background:#2a2f42;color:#eef;border:1px solid #465;border-radius:8px;padding:8px;font:12px monospace"></textarea><div class="row"><button id="exp">Export active team</button><button id="imp">Import into active team</button></div></details>`;
+ const sel=(par,opts,val,fn)=>{const e=document.createElement("select");for(const[v,t]of opts)e.add(new Option(t,v));e.value=val;e.onchange=()=>fn(e.value);par.append(e);return e};
+ const rl=$("#rules");
+ for(const[k,t]of[["mega","Mega / Z-Moves"],["items","Held items"],["bag","Pouch"],["itemClause","Item Clause"],["sleep","Sleep Clause"]]){const l=document.createElement("label"),i=document.createElement("input");l.style.cssText="display:flex;gap:4px;align-items:center";i.type="checkbox";i.checked=R[k];i.onchange=()=>R[k]=i.checked;l.append(i,t);rl.append(l)}
+ sel(rl,[[0,"Levels: as built"],[5,"Flat level 5"],[50,"Flat level 50"],[100,"Flat level 100"]],0,v=>R.flat=+v);
+ sel(rl,Object.keys(DIFFS).map(k=>[k,"AI: "+DIFFS[k].label]),DK,setDiff).id="rdiff";
+ const fl=$("#fld");sel(fl,[["","No weather"],["rain","Rain"],["sun","Harsh sun"],["sand","Sandstorm"],["hail","Hail"]],"",v=>FLD.wx=v);
+ for(const[k,t]of[["me","Your side"],["foe","Opponent's side"]]){const r=document.createElement("div"),f=FLD[k];r.className="row";r.style.marginTop="6px";r.append(t+":");
+  sel(r,[[0,"No Stealth Rock"],[1,"Stealth Rock"]],0,v=>f.sr=+v);sel(r,[[0,"No Spikes"],[1,"Spikes ×1"],[2,"Spikes ×2"],[3,"Spikes ×3"]],0,v=>f.sp=+v);
+  sel(r,[[0,"No Toxic Spikes"],[1,"Toxic Spikes ×1"],[2,"Toxic Spikes ×2"]],0,v=>f.ts=+v);sel(r,[[0,"No Reflect"],[1,"Reflect"]],0,v=>f.reflect=+v);sel(r,[[0,"No Light Screen"],[1,"Light Screen"]],0,v=>f.lightscreen=+v);fl.append(r)}
+ $("#exp").onclick=()=>$("#io").value=exportTeam(picks);
+ $("#imp").onclick=()=>{const t=importTeam($("#io").value);if(!t.length){alert("No recognised Pokémon found.");return}picks=t;while(used()>size())picks.pop();limitMega(picks);teams[side]=picks;roster();teamUI()}})();
 load();
 </script></body></html>
