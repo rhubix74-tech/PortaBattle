@@ -45,6 +45,21 @@ input,select{font:inherit;color:#eef;background:#2a2f42;border:1px solid #465;bo
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}#q{flex:1;min-width:150px}
 #roster{max-height:420px;overflow:auto;padding:3px}.card{content-visibility:auto;contain-intrinsic-size:110px 120px}
 .slot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.slot b{width:130px}.slot select{padding:4px;font-size:12px;flex:1;min-width:100px}
+#mvDlg{position:fixed;inset:0;z-index:60;background:#000c;display:flex;align-items:center;justify-content:center;padding:10px}
+#mvDlg .box{background:#1b1f2d;border:1px solid #465;border-radius:12px;width:min(660px,100%);max-height:94vh;display:flex;flex-direction:column;gap:8px;padding:12px}
+#mvDlg .hd{display:flex;align-items:center;gap:8px;font-size:16px}#mvDlg .hd b{flex:1}
+#mvDlg .mvslots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#mvDlg .ms{display:flex;align-items:center;gap:6px;min-height:46px;padding:5px 8px;border:2px solid #465;border-radius:8px;background:#232840}
+#mvDlg .ms.empty{opacity:.55;border-style:dashed;justify-content:center}#mvDlg .ms .nm{flex:1;line-height:1.25}
+#mvDlg .ms small,#mvDlg .mr small{display:block;opacity:.75;font-size:11px}
+#mvDlg .ms button{padding:2px 7px;font-size:12px}
+#mvDlg .mvlist{overflow:auto;min-height:150px;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:start;padding:2px}
+#mvDlg .mr{text-align:left;padding:5px 8px;display:flex;gap:6px;align-items:center;font-size:13px}
+#mvDlg .mr.on{outline:2px solid #fd5;background:#3b4260}#mvDlg .mr .t{flex:none}
+#mvDlg .msg{min-height:18px;font-size:12px;color:#fc8}#mvDlg .note{font-size:11px;opacity:.65}
+#mvDlg input,#mvDlg select{padding:6px;font-size:13px}#mvDlg input{flex:1;min-width:120px}
+.mvsum{flex-basis:100%;cursor:pointer;display:flex;gap:3px;flex-wrap:wrap}
+@media(max-width:520px){#mvDlg .mvlist,#mvDlg .mvslots{grid-template-columns:1fr}}
 </style></head><body>
 <h1>PortaBattle</h1>
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
@@ -225,16 +240,61 @@ function roster(){
 }
 function teamUI(){
  $("#team").innerHTML="";
- picks.forEach(p=>{const row=document.createElement("div");row.className="slot";row.innerHTML=`<b>${p.d.n}</b>`+(fusion(p.d)?'<span class="t" style="background:#c63">🔗 fusion: counts as 2</span>':"");
+ picks.forEach(p=>{fixMoves(p);const row=document.createElement("div");row.className="slot";row.innerHTML=`<b>${p.d.n}</b>`+(fusion(p.d)?'<span class="t" style="background:#c63">🔗 fusion: counts as 2</span>':"");
   const mk=(opts,val,fn)=>{const s=document.createElement("select");for(const[v,t]of opts)s.add(new Option(t,v));s.value=val;s.onchange=()=>fn(s.value);row.append(s)};
   mk(p.d.abs.map(a=>[a,a+(AB.has(toID(a))?"":" (no effect)")]),p.ab,v=>p.ab=v);mk(NATLIST.map(n=>[n,natTxt(n)]),p.nat,v=>p.nat=v);
   itemSel(row,p.item,v=>{const old=p.item;p.item=v;if(R.itemClause&&v&&picks.some(q=>q!=p&&q.item==v)){p.item=old;alert("Item Clause: no duplicate held items on a team.")}else if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}teamUI()});if(MEGA[p.d.id]?.some(x=>x.item==p.item)){const ev=MEGA[p.d.id].find(x=>x.item==p.item);row.insertAdjacentHTML("beforeend",ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
-  const all=pool(p.d).sort((a,b)=>M[a].n.localeCompare(M[b].n));
-  p.moves.forEach((id,k)=>{const s=document.createElement("select");for(const x of all)s.add(new Option(`${M[x].n} (${M[x].type} ${M[x].pow||"status"})`,x));s.value=id;
-   s.onchange=()=>{if(p.moves.includes(s.value))s.value=p.moves[k];else p.moves[k]=s.value};row.append(s)});
+  const mb=document.createElement("button");mb.textContent=`✏️ Moves (${p.moves.length}/4)`;mb.title="Customize this Pokémon's moves";mb.onclick=()=>openMoves(p);row.append(mb);
+  const sm=document.createElement("div");sm.className="mvsum";sm.title="Click to edit moves";sm.onclick=()=>openMoves(p);
+  sm.innerHTML=p.moves.map(n=>`<span class="t" style="background:${COL[TYPES.indexOf(M[n].type)]}">${M[n].n}</span>`).join("");row.append(sm);
   row.append(advBox(p));
   $("#team").append(row)});
 }
+/* ---------- move editor (sub menu) + move legality ---------- */
+// A Pokémon may only know moves its species (or an earlier evolution / its base forme) can learn in Gens 1-7, and that this engine supports.
+const LEGAL=new Map;
+const legalMoves=d=>{if(!LEGAL.has(d.id))LEGAL.set(d.id,pool(d).filter(i=>M[i]).sort((a,b)=>M[a].n.localeCompare(M[b].n)));return LEGAL.get(d.id)};
+function fixMoves(p){ // drop anything illegal / duplicate, cap at 4, refill with a sensible set if nothing is left
+ const ok=new Set(legalMoves(p.d)),seen=new Set;
+ p.moves=(p.moves||[]).filter(id=>ok.has(id)&&!seen.has(id)&&seen.add(id)).slice(0,4);
+ if(!p.moves.length)p.moves=autoMoves(p.d).filter(id=>ok.has(id)).slice(0,4);
+ return p}
+function closeMoves(){const o=document.getElementById("mvDlg");if(o){o.remove();document.removeEventListener("keydown",mvKey,true)}}
+function mvKey(e){if(e.key=="Escape"){e.stopPropagation();const o=document.getElementById("mvDlg");o&&o.__close()}}
+function openMoves(p){
+ closeMoves();fixMoves(p);
+ const legal=legalMoves(p.d),ov=document.createElement("div");ov.id="mvDlg";
+ ov.innerHTML=`<div class="box" role="dialog" aria-modal="true"><div class="hd"><b></b><button class="x" title="Close">✕</button></div><div class="mvslots"></div><div class="row"><input class="mq" placeholder="Search moves…"><select class="mt"><option value="">All types</option></select><select class="mc"><option value="">Any category</option><option value="p">Physical</option><option value="s">Special</option><option value="x">Status</option></select><select class="mo"><option value="n">Sort: name</option><option value="pw">Sort: power</option><option value="ty">Sort: type</option></select></div><div class="mvlist"></div><div class="msg"></div><div class="note"></div><div class="row"><button class="auto">🎲 Auto-pick</button><button class="clr">Clear</button><span style="flex:1"></span><button class="done">Done</button></div></div>`;
+ const $q=s=>ov.querySelector(s),slots=$q(".mvslots"),list=$q(".mvlist"),msg=$q(".msg"),done=$q(".done");
+ $q(".hd b").textContent=`${p.d.n} — Moves`;
+ $q(".note").textContent=`${legal.length} legal moves listed: everything ${p.d.n} (and its earlier evolutions / base forme) can learn in Gens 1–7 that this simulator supports. Pick up to 4.`;
+ const types=[...new Set(legal.map(i=>M[i].type))].sort(),ts=$q(".mt");for(const t of types)ts.add(new Option(t[0].toUpperCase()+t.slice(1),t));
+ const CAT={p:"🗡️ Phys",s:"✨ Spec",x:"◌ Status"},z=id=>{try{return zCap(p)&&!!zMoveOf(p,M[id])}catch(e){return false}};
+ const stats=m=>`${CAT[m.cat]}${m.cat!="x"?` · Pow ${m.pow||"—"}`:""} · Acc ${m.acc||"—"}`+(m.pri?` · ${m.pri>0?"+":""}${m.pri} prio`:"")+(m.drain?" · drain":"")+(m.recoil?" · recoil":"")+(m.hits?" · multi-hit":"");
+ const say=t=>msg.textContent=t||"";
+ const refresh=()=>{
+  slots.innerHTML="";
+  for(let k=0;k<4;k++){const id=p.moves[k],d=document.createElement("div");d.className="ms"+(id?"":" empty");
+   if(id){const m=M[id];d.innerHTML=`${badge(m.type)}<div class="nm"><b>${m.n}</b>${z(id)?" ⚡":""}<small>${stats(m)}</small></div>`;
+    if(k>0){const u=document.createElement("button");u.textContent="↑";u.title="Move up";u.onclick=()=>{[p.moves[k-1],p.moves[k]]=[p.moves[k],p.moves[k-1]];say();refresh()};d.append(u)}
+    const x=document.createElement("button");x.textContent="✕";x.title="Remove";x.onclick=()=>{p.moves.splice(k,1);say();refresh()};d.append(x)}
+   else d.textContent=`Slot ${k+1}: empty`;slots.append(d)}
+  done.disabled=!p.moves.length;
+  const q=$q(".mq").value.trim().toLowerCase(),ty=ts.value,ct=$q(".mc").value,so=$q(".mo").value;
+  let ids=legal.filter(i=>{const m=M[i];return(!q||m.n.toLowerCase().includes(q)||m.type.includes(q))&&(!ty||m.type==ty)&&(!ct||m.cat==ct)});
+  if(so=="pw")ids=[...ids].sort((a,b)=>(M[b].pow||0)-(M[a].pow||0)||M[a].n.localeCompare(M[b].n));
+  else if(so=="ty")ids=[...ids].sort((a,b)=>M[a].type.localeCompare(M[b].type)||M[a].n.localeCompare(M[b].n));
+  list.innerHTML="";
+  for(const id of ids){const m=M[id],on=p.moves.includes(id),b=document.createElement("button");b.className="mr"+(on?" on":"");
+   b.innerHTML=`${badge(m.type)}<span><b>${on?"✔ ":""}${m.n}</b>${z(id)?" ⚡":""}<small>${stats(m)}</small></span>`;
+   b.onclick=()=>{const k=p.moves.indexOf(id);if(k>=0){p.moves.splice(k,1);say()}else if(p.moves.length>=4){say("Already 4 moves — remove one first.");return}else{p.moves.push(id);say()}refresh()};list.append(b)}
+  if(!ids.length)list.innerHTML='<div class="note" style="grid-column:1/-1;padding:10px">No legal moves match that filter.</div>'};
+ const close=()=>{fixMoves(p);closeMoves();teamUI()};ov.__close=close;
+ $q(".x").onclick=close;done.onclick=close;ov.addEventListener("mousedown",e=>{if(e.target===ov)close()});
+ $q(".auto").onclick=()=>{p.moves=autoMoves(p.d).filter(i=>legal.includes(i)).slice(0,4);say();refresh()};
+ $q(".clr").onclick=()=>{p.moves=[];say("Pick at least one move.");refresh()};
+ for(const e of[".mq",".mt",".mc",".mo"])$q(e).addEventListener(e==".mq"?"input":"change",refresh);
+ document.body.append(ov);document.addEventListener("keydown",mvKey,true);refresh();$q(".mq").focus()}
 const autoItem=(d,mv)=>{if(MEGA[d.id]&&Math.random()<.5)return MEGA[d.id][rnd(MEGA[d.id].length)].item;const ph=d.base[1]>=d.base[3],r=[ph?"choiceband":"choicespecs","lifeorb","leftovers","sitrusberry","focussash","expertbelt","choicescarf",TOI[M[mv[0]]?.type]||"leftovers",ZOI[M[mv[0]]?.type]||"leftovers",d.full?"rockyhelmet":"eviolite"];if(d.types.includes("poison"))r.push("blacksludge");const k=DIFF.noChoice?r.filter(i=>!/^choice/.test(i)):r;return k[rnd(k.length)]};
 const newPick=d=>{const moves=autoMoves(d);return{d,moves,ab:d.abs.find(a=>AB.has(toID(a)))||d.abs[0]||"",item:autoItem(d,moves),nat:autoNature(d)}};
 $("#q").oninput=$("#gen").onchange=roster;
@@ -492,7 +552,7 @@ async function beginBattle(){
  await enter(P);await enter(E);applyField();await endCheck();busy=false;controls()}
 $("#go").onclick=()=>{if(mode=="ch")return startChallenge();
  teams[side]=picks;DIFF=dEff(DK,+$("#size").value);
- const cl=t=>{const seen=new Set;return t.map(p=>{const q={...p,moves:[...p.moves]};if(R.flat)q.lv=R.flat;
+ const cl=t=>{const seen=new Set;return t.map(p=>{const q=fixMoves({...p,moves:[...p.moves]});if(R.flat)q.lv=R.flat;
   if(!R.items||(!R.mega&&(MEGA[q.d.id]?.some(x=>x.item==q.item)||ZC[q.item])))q.item="";
   if(R.itemClause&&q.item){if(seen.has(q.item))q.item="";else seen.add(q.item)}return q})};
  const me=cl(teams.me);let foe;
@@ -796,7 +856,7 @@ function enterStep(){const t=ROUTE[CH.step];CH.sel=null;CH.msg="";
  if(t=="shop"){CH.phase="shop";const must=["potion","superpotion","revive","fullheal"];CH.stock=[...must,...Object.keys(BI).filter(i=>!must.includes(i)).sort(()=>Math.random()-.5).slice(0,5)];CH.off=null;CH.offers=recruits()}
  else{CH.phase="pre";CH.foe=foePlan();CH.label=t=="boss"?"Boss: "+CH.foe[0].d.n:TN[CH.fn]}
  chRender()}
-function startChallenge(n=3){DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};enterStep()}
+function startChallenge(n=3){picks.forEach(fixMoves);DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};enterStep()}
 function prepP(){P.hz={sr:0,sp:0,ts:0};P.scr={reflect:0,lightscreen:0};P.megaUsed=false;
  for(const m of P.team){if(m.mega)unmega(P,true,m);for(const k in m.b)m.b[k]=0;Object.assign(m,{flinch:false,dh:0,tox:0,conf:0,leech:false,lock:null,prot:false,pc:0,ff:false})}
  P.i=Math.max(0,P.team.findIndex(m=>m.hp>0))}
