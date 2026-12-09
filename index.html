@@ -208,6 +208,8 @@ body:not(.pvp) .pvonly{display:none!important}
 #mp .pl em{font-style:normal;font-weight:800;color:#8a98b4}#mp .pl em.rdy{color:#1b8a3a}
 #mpTop{margin-top:10px}#mpTop b{font:800 15px var(--hd)}
 .rmv{padding:4px 12px;font-size:12px;color:#fff;background:linear-gradient(#ff7a6b,#df3a2c);border-color:#a52a20;box-shadow:0 3px 0 #8f1f18;text-shadow:0 1px 0 #0004}
+.markcard{display:block;margin-top:8px;padding:7px 10px;border:2px solid #e0a800;background:#fff3c4;color:#5a3d00;border-radius:8px;font-weight:700}
+.markline{margin:4px 0;font-size:13px}
 </style></head><body>
 <!-- MAELSTROM SOFTWARE SPLASH (start) -->
 <style id="mlstrm-style">
@@ -313,7 +315,7 @@ body:not(.pvp) .pvonly{display:none!important}
 
 <h1>PortaBattle</h1>
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
-<div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button><button id="hPvp" class="mv"><b>🌐 Online Duel</b><small>Battle another player: match code or random match.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div></div>
+<div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button><button id="hPvp" class="mv"><b>🌐 Online Duel</b><small>Battle another player: match code or random match.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>Mark</b> <small style="opacity:.75">earned by beating a challenge boss for the first time · equip one for your next challenge run</small><div class="row" style="margin:6px 0 4px"><select id="markSel"></select></div><div id="markDesc" style="opacity:.85;font-size:13px"></div></div></div>
 <div id="mp" class="panel hide">
  <div id="mpA"><h2>🌐 Online Duel</h2><p class="mpsub">Battle another trainer over the internet. Your team is locked in; find an opponent with a match code or a random match.</p>
   <div id="mpSrv" class="row"><input id="mpUrl" placeholder="Server URL (https://….workers.dev)"><button id="mpUrlSave">Save</button></div>
@@ -1119,7 +1121,7 @@ let megaSel=false,zSel=false;
 const canMega=m=>m.hp>0&&!m.mega&&!!megaOf(m)&&!isPrimal(m);
 async function megaEvo(s){const m=cur(s),e=megaOf(m),prim=e?.dex.forme=="Primal";if(!e||(s.megaUsed&&!prim)||m.mega||(prim&&m.pcd>0))return;
  if(!prim)s.megaUsed=true;const K=["atk","def","spa","spd","spe"];m.mega={t:2,d:m.d,ab:m.ab,abn:m.abn,pr:prim,st:K.map(k=>m[k])};
- const dm=e.dex,st=calc(dm,m.nat,m.ev,m.iv,m.lv);K.forEach((k,i)=>m[k]=st[i+1]);m.d=dm;m.abn=dm.abs[0]||m.abn;m.ab=toID(m.abn);
+ const dm=e.dex,st=calc(dm,m.nat,m.ev,m.iv,m.lv);K.forEach((k,i)=>m[k]=st[i+1]);if(s===P&&mode=="ch")markApply(m,false);m.d=dm;m.abn=dm.abs[0]||m.abn;m.ab=toID(m.abn);
  say(`${s.who}${m.mega.d.n} ${dm.forme=="Primal"?"underwent Primal Reversion":dm.forme=="Ultra"?"unleashed Ultra Burst":"Mega Evolved"} into <b>${dm.n}</b>! (2 turns)`);
  drawMon(s,num(s));const pw={desolateland:"sun",primordialsea:"rain"}[m.ab];if(pw)setW(pw,Infinity,m);
  // the new Mega ability triggers on Mega Evolution, like switching in (Mega Manectric, Mega Charizard Y, Mega Abomasnow...)
@@ -1223,18 +1225,52 @@ const recruitPrice=d=>Math.round(Math.pow(bst(d)/100,3)*10/50)*50;
 function recruits(){const have=P.team.map(m=>m.d.id),c=DEX.filter(d=>!d.forme&&!isLeg(d)&&d.full&&viable(d)&&bst(d)>=330&&bst(d)<=620&&!have.includes(d.id)),out=[];
  while(out.length<3&&c.length){const d=c.splice(rnd(c.length),1)[0];out.push({p:newPick(d),price:recruitPrice(d)})}
  return out.sort((a,b)=>a.price-b.price)}
+/* ---------- Marks: a keepsake for every boss you beat for the first time ---------- */
+// A mark's buffs/debuffs come from its boss's own base stats: its two best stats get +6% / +3%, its two worst get -5% / -2%.
+// An equipped mark applies to every Pokémon on your team (including recruits and Mega forms) for the whole challenge run.
+const MSL=["HP","Atk","Def","Sp. Atk","Sp. Def","Speed"],MBUF=[.06,.03],MDEB=[-.05,-.02];
+let MARKS={},MARKEQ="";
+try{MARKS=JSON.parse(localStorage.getItem("pb_marks")||"{}")||{};MARKEQ=localStorage.getItem("pb_mark_eq")||""}catch(e){MARKS={}}
+const marksSave=()=>{try{localStorage.setItem("pb_marks",JSON.stringify(MARKS));localStorage.setItem("pb_mark_eq",MARKEQ)}catch(e){}};
+function markLabel(d){ // "Azelf", "Mega Rayquaza", "Mega Charizard X", "Primal Kyogre", "Ultra Necrozma", "Black Kyurem"...
+ const f=d.forme||"",base=f&&d.n.endsWith("-"+f)?d.n.slice(0,-(f.length+1)):d.n;
+ if(!f)return base;
+ if(f=="Primal"||f=="Ultra")return`${f} ${base}`;
+ const m=f.match(/^(?:(.+)-)?Mega(?:-(.+))?$/);if(m)return`Mega ${base}${[m[1],m[2]].filter(Boolean).map(x=>" "+x).join("")}`;
+ return`${f.replace(/-/g," ")} ${base}`}
+function markFxOf(b){const o=[0,1,2,3,4,5].sort((i,j)=>b[j]-b[i]||i-j),f=[0,0,0,0,0,0];f[o[0]]=MBUF[0];f[o[1]]=MBUF[1];f[o[5]]=MDEB[0];f[o[4]]=MDEB[1];return f}
+function markText(f){const pc=v=>Math.round(Math.abs(v)*100),idx=[0,1,2,3,4,5].filter(i=>f[i]);
+ const up=idx.filter(i=>f[i]>0).sort((a,b)=>f[b]-f[a]).map(i=>`+${pc(f[i])}% ${MSL[i]}`),dn=idx.filter(i=>f[i]<0).sort((a,b)=>f[a]-f[b]).map(i=>`−${pc(f[i])}% ${MSL[i]}`);
+ return up.concat(dn).join(", ")}
+function markApply(m,full){const f=CH&&CH.mark&&CH.mark.f;if(!f)return;
+ for(const[i,k]of["atk","def","spa","spd","spe"].entries())m[k]=Math.round(m[k]*(1+f[i+1]));
+ if(full){const r=m.hp/m.max;m.max=Math.max(1,Math.round(m.max*(1+f[0])));m.hp=Math.min(m.max,Math.max(m.hp>0?1:0,Math.round(m.max*r)))}}
+function markUnlock(d){ // called when a challenge boss is beaten
+ if(!d||!d.base)return"";const id=d.id;
+ if(MARKS[id])return`<span class="markcard" style="font-weight:600">You already own the ${MARKS[id].n}.</span>`;
+ const n="Mark of "+markLabel(d);MARKS[id]={n,b:[...d.base]};marksSave();markRefresh();
+ return`<span class="markcard">🏅 New mark: ${n}<br><small style="font-weight:600">${markText(markFxOf(d.base))} — equip it from the main menu before your next challenge run.</small></span>`}
+function markRefresh(){const sel=$("#markSel");if(!sel)return;
+ const ids=Object.keys(MARKS).sort((a,b)=>MARKS[a].n.localeCompare(MARKS[b].n));if(!MARKS[MARKEQ])MARKEQ="";
+ sel.innerHTML="";sel.add(new Option(ids.length?"None":"None (no marks yet: beat a challenge boss to earn one)",""));
+ for(const id of ids)sel.add(new Option(`${MARKS[id].n}  (${markText(markFxOf(MARKS[id].b))})`,id));
+ sel.value=MARKEQ;sel.disabled=!ids.length;
+ $("#markDesc").textContent=MARKEQ?`${markText(markFxOf(MARKS[MARKEQ].b))} — applies to your whole team for the entire run.`:ids.length?`${ids.length} mark${ids.length>1?"s":""} collected.`:""}
+$("#markSel").onchange=e=>{MARKEQ=e.target.value;marksSave();markRefresh()};markRefresh();
 function enterStep(){const t=ROUTE[CH.step];CH.sel=null;CH.msg="";
  if(t=="shop"){CH.phase="shop";const must=["potion","superpotion","revive","fullheal"];CH.stock=[...must,...Object.keys(BI).filter(i=>!must.includes(i)).sort(()=>Math.random()-.5).slice(0,5)];CH.off=null;CH.offers=recruits()}
  else{CH.phase="pre";CH.foe=foePlan();CH.label=t=="boss"?"Boss: "+CH.foe[0].d.n:TN[CH.fn]}
  chRender()}
-function startChallenge(n=3){bossFight=false;bossGhostPct=100;bossHealLeft=0;bossTurn=0;picks.forEach(fixMoves);DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};enterStep()}
+function startChallenge(n=3){bossFight=false;bossGhostPct=100;bossHealLeft=0;bossTurn=0;picks.forEach(fixMoves);DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};
+ const mk=MARKS[MARKEQ];CH.mark=mk?{id:MARKEQ,n:mk.n,f:markFxOf(mk.b)}:null;if(CH.mark)for(const m of P.team)markApply(m,true);
+ enterStep()}
 function prepP(){P.hz={sr:0,sp:0,ts:0};P.scr={reflect:0,lightscreen:0};P.megaUsed=false;
  for(const m of P.team){if(m.mega)unmega(P,true,m);if(m.tr){m.ab=m.tr[0];m.abn=m.tr[1];m.tr=null}if(m.dt0){m.d=m.dt0;m.dt0=null}for(const k in m.b)m.b[k]=0;Object.assign(m,{flinch:false,dh:0,tox:0,conf:0,leech:false,lock:null,prot:false,pc:0,ff:false,pcd:0,lz:false,ss:0,dis:false})}
  P.i=Math.max(0,P.team.findIndex(m=>m.hp>0))}
 function onOver(win){stopMusic();if(mode!="ch"){$("#again").classList.remove("hide");return}setTimeout(()=>chAfter(win),900)}
 function chAfter(win){const boss=ROUTE[CH.step]=="boss";CH.sel=null;CH.msg="";
  if(!win){CH.phase="end";CH.res=`Your run ended at stage ${CH.step+1} of ${ROUTE.length}. Trainers beaten: ${CH.fn}.`}
- else if(boss){CH.phase="end";CH.res="🏆 Challenge complete! You defeated the boss!"}
+ else if(boss){CH.phase="end";CH.res="🏆 Challenge complete! You defeated the boss!"+markUnlock(CH.foe&&CH.foe[0]&&CH.foe[0].d)}
  else{CH.reward=Math.round((300+120*CH.fn)*(CH.size==6?1.5:1)*DIFF.money);CH.money+=CH.reward;CH.fn++;CH.step++;CH.phase="reward";for(const m of P.team)if(m.hp>0){m.hp=Math.min(m.max,m.hp+(m.max*DIFF.rest|0));m.st=null;m.conf=0;m.tox=0}CH.msg=`Your Pokémon rested: +${Math.round(DIFF.rest*100)}% HP and status conditions cured.`}
  chRender()}
 const okOut=(id,m)=>{const fx=BI[id][1];return!fx.boost&&!fx.dh&&okTarget(id,m)};
@@ -1242,6 +1278,7 @@ function chRender(){
  $("#battle").classList.add("hide");$("#battle").classList.remove("bossmode");$("#bosshud").classList.add("hide");const el=$("#chpanel");el.classList.remove("hide");
  const t=ROUTE[CH.step],ph=CH.phase,sel=CH.sel;
  let h=`<div class="row" style="justify-content:space-between"><b>${ph=="end"?"Challenge":t=="boss"?"Final Boss":`Stage ${CH.step+1} / ${ROUTE.length}`}</b><span>₽${CH.money}</span></div>`;
+ if(CH.mark)h+=`<div class="markline">🏅 <b>${CH.mark.n}</b> <span style="opacity:.8">${markText(CH.mark.f)}</span></div>`;
  if(CH.msg)h+=`<div style="margin:6px 0;color:#b45f00;font-weight:800">${CH.msg}</div>`;
  const chc=ph=="end"?[]:P.team.filter(m=>/^choice/.test(m.item));
  if(chc.length)h+=`<div style="margin:6px 0;padding:8px;background:#fff3c4;border:2px solid #e0a800;border-radius:8px">⚠️ <b>${chc.map(m=>`${m.d.n} (${ITEMS[m.item][0]})`).join(", ")}</b> ${chc.length>1?"hold":"holds"} a Choice item: once it picks a move in battle it's locked into that move until switched out.${ph=="shop"?" You can swap it out in the shop below.":""} <span style="opacity:.8">Pick <b>Easy</b> difficulty on the main menu to stop these from being generated.</span></div>`;
@@ -1258,7 +1295,7 @@ const CHA={
  off:i=>{CH.off=+i;CH.sel=null;CH.msg="";chRender()},canc:()=>{CH.off=null;chRender()},
  rep:i=>{const o=CH.offers[CH.off];if(!o||CH.money<o.price)return;const old=P.team[i],pk=o.p;
   if(P.team.some((m,k)=>k!=i&&megaCap(m))&&megaCap(pk))pk.item="leftovers";
-  CH.money-=o.price;P.team[i]=make(pk);CH.offers.splice(CH.off,1);CH.off=null;CH.msg=`${old.d.n} was swapped for ${pk.d.n}!`;chRender()},
+  CH.money-=o.price;P.team[i]=make(pk);markApply(P.team[i],true);CH.offers.splice(CH.off,1);CH.off=null;CH.msg=`${old.d.n} was swapped for ${pk.d.n}!`;chRender()},
  tgt:i=>{const out=applyItem(P.bag[CH.sel],P.team[i]);P.bag.splice(CH.sel,1);CH.sel=null;CH.msg=out.join(" ");chRender()},
  buy:id=>{const p=PRICE[id]??300;if(CH.money<p||P.bag.length>=BAGMAX)return;CH.money-=p;P.bag.push(id);CH.msg=`Bought ${BI[id][0]}.`;chRender()},
  leave:()=>{CH.step++;enterStep()},cont:()=>enterStep(),
