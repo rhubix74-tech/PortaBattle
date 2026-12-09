@@ -192,6 +192,9 @@ button.on{background:linear-gradient(#ff7a6e,var(--red));color:#fff;border-color
 
 /* online duel */
 body.pvp #setup .cuonly,body.pvp #bag{display:none!important}
+body:not(.pvp) .pvonly{display:none!important}
+#rulesBox{margin:6px 0}#rulesBox summary{cursor:pointer;font-weight:700}#rulesBox .row{margin:6px 0;align-items:center}#rulesBox label{display:flex;gap:4px;align-items:center}
+#rulesBox small{font-size:12px;opacity:.85}#rulesMsg{font-size:12px;margin:4px 0;min-height:14px}#rulesMsg.bad{color:#b3261e}#rulesMsg.ok{color:#1e7d32}#mpRules,#mpRulesA{font-size:12px;opacity:.9;text-align:center;margin:4px 0}
 #hPvp{background:linear-gradient(#b99aff,#6c46d6)}
 #mp h2{font:800 22px var(--hd);margin-bottom:4px}.mpsub{margin-bottom:10px;color:#4a5878}
 #mp .row{margin:8px 0}.mpwho{margin:6px 0;font-weight:800}
@@ -314,15 +317,16 @@ body.pvp #setup .cuonly,body.pvp #bag{display:none!important}
  <div id="mpA"><h2>🌐 Online Duel</h2><p class="mpsub">Battle another trainer over the internet. Your team is locked in; find an opponent with a match code or a random match.</p>
   <div id="mpSrv" class="row"><input id="mpUrl" placeholder="Server URL (https://….workers.dev)"><button id="mpUrlSave">Save</button></div>
   <div id="mpNameRow" class="row"><input id="mpNameIn" maxlength="16" placeholder="Pick a trainer name" autocomplete="off" spellcheck="false"><button id="mpNameGo">Create profile</button></div>
-  <div id="mpWho" class="mpwho"></div><div id="mpTeamSum" class="mpwho"></div>
+  <div id="mpWho" class="mpwho"></div><div id="mpTeamSum" class="mpwho"></div><div id="mpRulesA"></div>
   <div class="row"><button id="mpRand" class="mpgo">Random match</button><button id="mpCreate">Create match code</button></div>
   <div class="row"><input id="mpCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false"><button id="mpJoin">Join</button></div>
   <div id="mpMsg"></div><div id="mpTop"></div><div class="row"><button id="mpBack">◀ Edit team</button></div></div>
- <div id="mpB" class="hide"><div id="mpCodeBig" title="Click to copy"></div><p id="mpStatus"></p><div id="mpRoster"></div>
+ <div id="mpB" class="hide"><div id="mpCodeBig" title="Click to copy"></div><p id="mpStatus"></p><p id="mpRules"></p><div id="mpRoster"></div>
   <div class="row"><button id="mpReady" class="mpgo">Ready</button><button id="mpLeave">Leave</button></div></div></div>
 <div id="setup" class="panel hide"><div id="setupTitle" style="font-weight:700;margin-bottom:6px"></div>
  <div class="row"><button id="menu1">◀ Menu</button><input id="q" placeholder="Search name or type"><select id="gen"><option value="0">All gens</option></select><select id="size"><option value="1">1 v 1</option><option value="2">2 v 2</option><option value="3" selected>3 v 3</option><option value="4">4 v 4</option><option value="5">5 v 5</option><option value="6">6 v 6</option></select><select id="fsize" class="hide"><option value="1">Foe: 1</option><option value="2">Foe: 2</option><option value="3" selected>Foe: 3</option><option value="4">Foe: 4</option><option value="5">Foe: 5</option><option value="6">Foe: 6</option></select></div>
  <div class="cuonly row" style="margin:6px 0"><button id="sideMe" class="on">Your team</button><button id="sideFoe">Opponent</button><select id="foeMode"><option value="random">Opponent: random team</option><option value="manual">Opponent: I pick</option></select></div>
+ <div id="rulesBox" class="pvonly"></div><div id="rulesMsg" class="pvonly"></div>
  <div id="team"></div>
  <div class="slot" id="bag"><b>Bag (3 items)</b></div>
  <div id="roster"></div>
@@ -384,9 +388,9 @@ function buildItems(dex,items){ // Mega/Primal formes + the real item list from 
   const b=nu.baseStats,ud={id:"necrozmaultra",n:nu.name,num:800,forme:"Ultra",types:nu.types.map(t=>t.toLowerCase()),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:true,abs:Object.values(nu.abilities||{}),sprite:"necrozma-ultra"};
   for(const u of["necrozmaduskmane","necrozmadawnwings"])MEGA[u]=[{item:"ultranecroziumz",dex:ud}]}
  for(const id in items){const it=items[id];if(ITEMS[id]||!it.name||it.gen>7||it.zMove||it.isPokeball||it.isNonstandard=="CAP")continue;ITEMS[id]=[it.name]}}
-function itemSel(row,val,fn){const s=document.createElement("select"),g1=document.createElement("optgroup"),g2=document.createElement("optgroup");g1.label="Has battle effect";g2.label="No battle effect";
+function itemSel(row,val,fn,ok){const s=document.createElement("select"),g1=document.createElement("optgroup"),g2=document.createElement("optgroup");g1.label="Has battle effect";g2.label="No battle effect";
  s.add(new Option("(no item)",""));
- for(const i of Object.keys(ITEMS).filter(i=>i).sort((a,b)=>ITEMS[a][0].localeCompare(ITEMS[b][0]))){const x=ITEMS[i];(IMPL.has(i)?g1:g2).append(new Option(x[0]+(x[2]?" ("+x[2]+")":""),i))}
+ for(const i of Object.keys(ITEMS).filter(i=>i&&(!ok||ok(i)||i==val)).sort((a,b)=>ITEMS[a][0].localeCompare(ITEMS[b][0]))){const x=ITEMS[i];(IMPL.has(i)?g1:g2).append(new Option(x[0]+(x[2]?" ("+x[2]+")":""),i))}
  s.append(g1,g2);s.value=val;s.onchange=()=>fn(s.value);row.append(s)}
 const FUSION=new Set(["kyuremblack","kyuremwhite","necrozmaduskmane","necrozmadawnwings"]),fusion=d=>FUSION.has(d.id),cost=d=>fusion(d)?2:1;
 const zCap=p=>{const z=ZC[p.item];return!!z&&(!z.users||z.users.some(u=>toID(u)==toID(p.d.n)))};
@@ -501,8 +505,8 @@ const cards=new Map;
 function roster(){
  const q=$("#q").value.trim().toLowerCase(),g=+$("#gen").value;let n=0;
  if(!cards.size)for(const d of DEX){const b=document.createElement("button");b.innerHTML=`<div class="art"></div><div></div>${d.types.map(badge).join("")}`;sprite(b.firstChild,d,"front");
-  b.onclick=()=>{const k=picks.findIndex(p=>p.d==d);if(k>=0)picks.splice(k,1);else if(used()+cost(d)<=size()){picks.push(newPick(d));limitMega(picks)}roster();teamUI()};cards.set(d,b);$("#roster").append(b)}
- for(const[d,b]of cards){const k=picks.findIndex(p=>p.d==d),show=(mode!="ch"||!isLeg(d))&&(!g||d.gen==g)&&(!q||d.n.toLowerCase().includes(q)||d.types.includes(q));
+  b.onclick=()=>{const k=picks.findIndex(p=>p.d==d);if(k>=0)picks.splice(k,1);else if(used()+cost(d)<=size()){picks.push(newPick(d));limitMega(picks);if(mode=="pvp")rulesStrip()}roster();teamUI();if(mode=="pvp")rulesMsgUI()};cards.set(d,b);$("#roster").append(b)}
+ for(const[d,b]of cards){const k=picks.findIndex(p=>p.d==d),show=(mode!="ch"||!isLeg(d))&&(!g||d.gen==g)&&(!q||d.n.toLowerCase().includes(q)||d.types.includes(q))&&(mode!="pvp"||k>=0||speciesOK(RL,d)&&teamCompat(RL,d,picks));
   b.className="card"+(k>=0?" on":"")+(show?"":" hide");b.children[1].textContent=(k>=0?k+1+". ":"")+d.n+(fusion(d)?" (×2)":"");n+=show}
  $("#count").textContent=`${n} shown · ${used()}/${size()} slots`;
  $("#go").disabled=!ready();
@@ -513,7 +517,7 @@ function teamUI(){
   row.firstChild.onclick=()=>{const k=picks.indexOf(p);if(k>=0)picks.splice(k,1);roster();teamUI()};
   const mk=(opts,val,fn)=>{const s=document.createElement("select");for(const[v,t]of opts)s.add(new Option(t,v));s.value=val;s.onchange=()=>fn(s.value);row.append(s)};
   mk(p.d.abs.map(a=>[a,a+(AB.has(toID(a))?"":" (no effect)")]),p.ab,v=>p.ab=v);mk(NATLIST.map(n=>[n,natTxt(n)]),p.nat,v=>p.nat=v);
-  itemSel(row,p.item,v=>{const old=p.item;p.item=v;if(R.itemClause&&v&&picks.some(q=>q!=p&&q.item==v)){p.item=old;alert("Item Clause: no duplicate held items on a team.")}else if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}teamUI()});{const ev=megaOf(p);if(ev)row.insertAdjacentHTML("beforeend",ev.dex.forme=="Primal"?'<span class="t" style="background:#c33">🔥 Primal Reversion (automatic)</span>':ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
+  itemSel(row,p.item,v=>{const old=p.item;p.item=v;if(R.itemClause&&v&&picks.some(q=>q!=p&&q.item==v)){p.item=old;alert("Item Clause: no duplicate held items on a team.")}else if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}teamUI()},mode=="pvp"?(i=>itemOK(RL,p.d,i)):null);{const ev=megaOf(p);if(ev)row.insertAdjacentHTML("beforeend",ev.dex.forme=="Primal"?'<span class="t" style="background:#c33">🔥 Primal Reversion (automatic)</span>':ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
   const mb=document.createElement("button");mb.textContent=`✏️ Moves (${p.moves.length}/4)`;mb.title="Customize this Pokémon's moves";mb.onclick=()=>openMoves(p);row.append(mb);
   const sm=document.createElement("div");sm.className="mvsum";sm.title="Click to edit moves";sm.onclick=()=>openMoves(p);
   sm.innerHTML=p.moves.map(n=>`<span class="t" style="background:${COL[TYPES.indexOf(M[n].type)]}">${M[n].n}</span>`).join("");row.append(sm);
@@ -573,13 +577,13 @@ $("#size").onchange=()=>{while(used()>size())picks.pop();roster();teamUI()};
 // Fairness: skip Pokémon that can't really fight (too few real attacks) and Shedinja
 const VIA=new Map,viable=d=>{if(!VIA.has(d.id))VIA.set(d.id,d.id!="shedinja"&&pool(d).filter(i=>M[i].cat!="x"&&M[i].pow>=60).length>=2);return VIA.get(d.id)};
 // Balanced random team: similar strength, and no overlapping types when possible. `center` = target base-stat total.
-function randomTeam(center,n=size()){const lo=center?center-50:470,hi=center?center+50:600,
+function randomTeam(center,n=size()){if(mode=="pvp")return pvpRandom(n);const lo=center?center-50:470,hi=center?center+50:600,
  c=DEX.filter(d=>{const t=d.base.reduce((a,b)=>a+b);return d.full&&!d.forme&&t>=lo&&t<=hi&&viable(d)&&(mode!="ch"||!isLeg(d))});
  for(let k=0;k<80;k++){const out=[],used=new Set;let g=0;
   while(out.length<n&&g++<300){const d=c[rnd(c.length)];if(!d||out.some(p=>p.d==d)||d.types.some(t=>used.has(t)))continue;out.push(newPick(d));d.types.forEach(t=>used.add(t))}
   if(out.length==n)return limitMega(out)}
  const out=[];while(out.length<n){const d=c[rnd(c.length)];if(!out.some(p=>p.d==d))out.push(newPick(d))}return limitMega(out)}
-$("#rand").onclick=()=>{picks=randomTeam();roster();teamUI()};
+$("#rand").onclick=()=>{picks=randomTeam();if(mode=="pvp"){teams.me=picks;rulesStrip()}roster();teamUI();if(mode=="pvp")rulesMsgUI()};
 function make({d,moves,ab,item,nat,ev,iv,lv}){const ph=d.base[1]>=d.base[3];nat=nat||autoNature(d);const st=calc(d,nat,ev,iv,lv); // Lv100, 31 IVs, 84 EVs
  return{d,ph,nat,ev,iv,lv:lv||100,moves,ab:toID(ab||""),abn:ab||"—",item:item||"",i0:item||"",max:st[0],hp:st[0],atk:st[1],def:st[2],spa:st[3],spd:st[4],spe:st[5],st:null,slp:0,tox:0,conf:0,b:{atk:0,def:0,spa:0,spd:0,spe:0}}}
 const mkSide=(t,who)=>({team:t.map(make),i:0,who,hz:{sr:0,sp:0,ts:0},scr:{reflect:0,lightscreen:0}});
@@ -1195,7 +1199,7 @@ const isLeg=d=>(d.tags||[]).some(t=>/Legendary|Mythical|Ultra Beast|Paradox/.tes
 const PRICE={potion:150,superpotion:350,hyperpotion:700,maxpotion:1200,fullrestore:1800,freshwater:200,sodapop:250,lemonade:300,moomoomilk:350,berryjuice:100,sweetheart:100,energypowder:200,energyroot:500,antidote:100,parlyzheal:100,awakening:100,burnheal:100,iceheal:100,fullheal:300,revive:1500,maxrevive:3000,revivalherb:2000,xattack:350,xdefense:350,xspatk:350,xspdef:350,xspeed:350,direhit:300,oranberry:120,sitrusberry:400,lumberry:350,cheriberry:150,chestoberry:150,pechaberry:150,rawstberry:150,aspearberry:150,persimberry:150};
 function showSetup(m){teams[side]=picks;side="me";picks=teams.me;mode=m;$("#home").classList.add("hide");$("#setup").classList.remove("hide");
  $("#setupTitle").textContent=m=="ch"?"Challenge: pick your team of 3 (no legendaries)":"Custom Battle";
- syncSetup();$("#go").textContent=m=="ch"?"Start challenge":m=="pvp"?"Go online ▶":"Start battle";document.body.classList.toggle("pvp",m=="pvp");if(m=="pvp")$("#foeMode").value="random";
+ syncSetup();$("#go").textContent=m=="ch"?"Start challenge":m=="pvp"?"Go online ▶":"Start battle";document.body.classList.toggle("pvp",m=="pvp");if(m=="pvp"){$("#foeMode").value="random";rulesSync()}
  if(m=="ch"){$("#size").value="3";picks=picks.filter(p=>!isLeg(p.d)).slice(0,3)}
  roster();teamUI()}
 $("#hCustom").onclick=()=>showSetup("custom");const startCh=n=>{mode="ch";teams[side]=picks;side="me";$("#size").value=String(n);picks=randomTeam(null,n);teams.me=picks;$("#home").classList.add("hide");startChallenge(n)};
@@ -1294,7 +1298,7 @@ try{const sv=localStorage.getItem("diff");setDiff(sv||(localStorage.getItem("eas
 let side="me";const teams={me:[],foe:[]},R={mega:true,items:true,bag:true,itemClause:false,sleep:false,flat:0},FLD={wx:"",me:{},foe:{}};
 const foeManual=()=>$("#foeMode").value=="manual",usedOf=t=>t.reduce((a,p)=>a+cost(p.d),0);
 const ready=()=>{if(mode=="ch")return used()==size()&&picks.length>0;const me=side=="me"?picks:teams.me,fo=side=="foe"?picks:teams.foe;
- return me.length>0&&usedOf(me)==+$("#size").value&&(!foeManual()||(fo.length>0&&usedOf(fo)==+$("#fsize").value))};
+ return me.length>0&&usedOf(me)==+$("#size").value&&(mode!="pvp"||!rTeamCheck(RL,me,true).length)&&(!foeManual()||(fo.length>0&&usedOf(fo)==+$("#fsize").value))};
 function syncSetup(){const cu=mode!="ch";for(const e of document.querySelectorAll(".cuonly"))e.classList.toggle("hide",!cu);
  $("#size").classList.toggle("hide",!cu||side=="foe");$("#fsize").classList.toggle("hide",!cu||side=="me");$("#bag").classList.toggle("hide",!cu||side=="foe");
  $("#sideMe").classList.toggle("on",side=="me");$("#sideFoe").classList.toggle("on",side=="foe");
@@ -1346,13 +1350,107 @@ function applyField(){if(mode!="custom")return;
   sel(r,[[0,"No Toxic Spikes"],[1,"Toxic Spikes ×1"],[2,"Toxic Spikes ×2"]],0,v=>f.ts=+v);sel(r,[[0,"No Reflect"],[1,"Reflect"]],0,v=>f.reflect=+v);sel(r,[[0,"No Light Screen"],[1,"Light Screen"]],0,v=>f.lightscreen=+v);fl.append(r)}
  $("#exp").onclick=()=>$("#io").value=exportTeam(picks);
  $("#imp").onclick=()=>{const t=importTeam($("#io").value);if(!t.length){alert("No recognised Pokémon found.");return}picks=t;while(used()>size())picks.pop();limitMega(picks);teams[side]=picks;roster();teamUI()}})();
+/* ================= ONLINE MATCH RULES =================
+   A rule set is a short key such as "b600.ns.ng.t1.g3.v50" (see ruleParse). The key travels with the room / matchmaking queue, so both trainers are bound by the same rules,
+   the host checks the guest's team before the battle starts, and the guest checks the host's team in the first state snapshot. */
+const RL_BST=[800,700,600,500,400,300,200],RL_LV=[5,50,100];
+function ruleParse(k){const r={b:0,ns:0,ng:0,ni:0,t1:0,tm:0,e:"",g:0,u:0,v:0};
+ for(const t of String(k||"").toLowerCase().split(".")){let m;
+  if(m=t.match(/^b(\d+)$/)){if(RL_BST.includes(+m[1]))r.b=+m[1]}
+  else if(t=="ns"||t=="ng"||t=="ni"||t=="t1"||t=="tm")r[t]=1;
+  else if(/^e[fnslu]$/.test(t))r.e=t[1];
+  else if(m=t.match(/^g([1-7])$/)){r.g=+m[1];r.u=0}
+  else if(m=t.match(/^u([1-7])$/)){r.u=+m[1];r.g=0}
+  else if(m=t.match(/^v(5|50|100)$/))r.v=+m[1]}
+ if(r.t1)r.tm=0;if(r.u==7)r.u=0;
+ return r}
+const ruleKey=r=>[r.b&&"b"+r.b,r.ns&&"ns",r.ng&&"ng",r.ni&&"ni",r.t1&&"t1",r.tm&&"tm",r.e&&"e"+r.e,r.g&&"g"+r.g,r.u&&"u"+r.u,r.v&&"v"+r.v].filter(Boolean).join(".");
+const EVL={f:"Fully evolved only",n:"Not fully evolved only",s:"Single-stage (no evolutions) only",u:"One Pokémon per evolutionary line",l:"Whole team from one evolutionary line"};
+function ruleText(r){const a=[];if(r.b)a.push("Base stat total ≤ "+r.b);if(r.ns)a.push("No special Pokémon (legendary / mythical / Ultra Beast)");if(r.ng)a.push("No gimmicks (Mega / Z-Moves / Primal / Ultra Burst)");if(r.ni)a.push("No held items");
+ if(r.t1)a.push("Single-type Pokémon only");if(r.tm)a.push("Team shares a type");if(r.e)a.push(EVL[r.e]);if(r.g)a.push("Gen "+r.g+" Pokémon only");if(r.u)a.push("Gen 1–"+r.u+" Pokémon only");if(r.v)a.push("Flat level "+r.v);
+ return a.length?a.join(" · "):"No restrictions"}
+let RL=ruleParse((()=>{try{return localStorage.getItem("pb_rules")||""}catch(e){return""}})()),RNOTE="";
+const rulesSave=()=>{try{localStorage.setItem("pb_rules",ruleKey(RL))}catch(e){}};
+// dex helpers (formes use their base species for tags and evolution data)
+const baseOf=d=>{const p=RAW[d.id];return p&&p.baseSpecies&&RAW[toID(p.baseSpecies)]||p};
+const FAMC=new Map;
+function famRoot(d){if(FAMC.has(d.id))return FAMC.get(d.id);let p=baseOf(d),n=0;while(p&&p.prevo&&RAW[toID(p.prevo)]&&n++<6)p=RAW[toID(p.prevo)];const r=p?toID(p.name):d.id;FAMC.set(d.id,r);return r}
+const evosOf=d=>{const p=RAW[d.id],b=baseOf(d);return((p.evos&&p.evos.length?p.evos:b&&b.evos)||[]).filter(n=>{const q=RAW[toID(n)];return q&&q.num<=809&&!(q.gen>=8)})};
+const hasPre=d=>!!(RAW[d.id].prevo||(baseOf(d)||{}).prevo);
+const isSpecial=d=>{const b=baseOf(d);return isLeg(d)||((b&&b.tags)||[]).some(t=>/Legendary|Mythical|Ultra Beast|Paradox/.test(t))};
+let GIMS=null;const gimItem=i=>{if(!GIMS){GIMS=new Set(["ultranecroziumz",...Object.values(MEGA).flat().map(e=>e.item),...Object.keys(ZC)])}return GIMS.has(i)};
+function spProb(r,d){const t=bst(d);
+ if(r.b&&t>r.b)return`base stat total ${t} is over ${r.b}`;
+ if(r.ns&&isSpecial(d))return"special Pokémon are banned";
+ if(r.t1&&d.types.length>1)return"only single-type Pokémon are allowed";
+ if(r.e=="f"&&evosOf(d).length)return"must be fully evolved";
+ if(r.e=="n"&&!evosOf(d).length)return"must not be fully evolved";
+ if(r.e=="s"&&(evosOf(d).length||hasPre(d)))return"must be a single-stage Pokémon";
+ if(r.g&&d.gen!=r.g)return"not a Gen "+r.g+" Pokémon";
+ if(r.u&&d.gen>r.u)return"newer than Gen "+r.u;
+ return""}
+const speciesOK=(r,d)=>!spProb(r,d);
+function itemOK(r,d,i){if(!i)return true;if(r.ni)return false;if(r.ng&&gimItem(i))return false;
+ if(r.b&&(MEGA[d.id]||[]).some(x=>x.item==i&&bst(x.dex)>r.b))return false;return true}
+function teamCompat(r,d,o){
+ if(r.tm&&o.length&&!o.reduce((a,p)=>a.filter(x=>p.d.types.includes(x)),d.types).length)return false;
+ if(r.e=="u"&&o.some(p=>famRoot(p.d)==famRoot(d)))return false;
+ if(r.e=="l"&&o.length&&famRoot(o[0].d)!=famRoot(d))return false;return true}
+function rTeamCheck(r,t,lv){const out=[];
+ for(const p of t){const x=spProb(r,p.d);if(x)out.push(p.d.n+": "+x);if(!itemOK(r,p.d,p.item))out.push(p.d.n+": held item not allowed");if(lv&&r.v&&(p.lv||100)!=r.v)out.push(p.d.n+": must be level "+r.v)}
+ if(r.tm&&t.length&&!t.reduce((a,p)=>a.filter(x=>p.d.types.includes(x)),t[0].d.types).length)out.push("the team must share a type");
+ const fam=new Set(t.map(p=>famRoot(p.d)));
+ if(r.e=="u"&&fam.size<t.length)out.push("only one Pokémon per evolutionary line");
+ if(r.e=="l"&&fam.size>1)out.push("the whole team must be from one evolutionary line");
+ if(t.filter(p=>megaCap(p)).length>1)out.push("only one Mega / Z-Crystal holder");
+ return out}
+// Make the builder's team legal under the current rules (removes what cannot stay, fixes items and levels).
+function rulesFix(p){if(!itemOK(RL,p.d,p.item))p.item="";if(RL.v)p.lv=RL.v;return p}
+function rulesStrip(){if(mode!="pvp"||typeof RAW=="undefined"||!RAW)return 0;let n=0;const keep=[];
+ for(const p of picks){if(spProb(RL,p.d)||!teamCompat(RL,p.d,keep)){n++;continue}keep.push(rulesFix(p))}
+ picks.splice(0,picks.length,...keep);limitMega(picks);RNOTE=n?`${n} Pokémon didn't fit the rules and ${n>1?"were":"was"} removed from your team.`:"";return n}
+function rulesMsgUI(){const m=$("#rulesMsg");if(!m)return;const bad=rTeamCheck(RL,picks,true),full=usedOf(picks)==+$("#size").value;
+ m.className="pvonly "+(bad.length?"bad":"ok");
+ m.textContent=(RNOTE?RNOTE+" ":"")+(bad.length?"Team breaks the rules: "+bad.slice(0,3).join("; "):full?"Your team follows the rules.":"Fill your team to continue.");
+ const sm=$("#rSum");if(sm)sm.textContent="— "+ruleText(RL)}
+let RUI=false;
+function rulesSync(){const box=$("#rulesBox");if(!box)return;
+ if(!RUI){RUI=true;const op=(a,sel)=>a.map(([v,t])=>`<option value="${v}"${v==sel?" selected":""}>${t}</option>`).join("");
+  box.innerHTML=`<details open><summary>📜 Match rules <span id="rSum"></span></summary><div class="row"><select id="rBst" title="Cap on each Pokémon's base stat total"></select><select id="rGen" title="Generation"></select><select id="rEvo" title="Evolution"></select><select id="rTyp" title="Typing"></select><select id="rLv" title="Level"></select></div>
+  <div class="row"><label><input type="checkbox" id="rNs">No special Pokémon</label><label><input type="checkbox" id="rNg">No gimmicks</label><label><input type="checkbox" id="rNi">No held items</label><button id="rClr">Clear rules</button></div>
+  <small style="opacity:.75">Both trainers must follow the same rules. Random matches only pair trainers who picked identical rules; a match code uses the rules of the room's creator.</small></details>`;
+  $("#rBst").innerHTML=op([["","Base stat cap: none"],...RL_BST.map(b=>[b,"Base stat total ≤ "+b])]);
+  $("#rGen").innerHTML=op([["","Any generation"],...[1,2,3,4,5,6,7].map(g=>["g"+g,"Gen "+g+" only"]),...[1,2,3,4,5,6].map(g=>["u"+g,"Up to Gen "+g])]);
+  $("#rEvo").innerHTML=op([["","Any evolution stage"],["f",EVL.f],["n",EVL.n],["s",EVL.s],["u",EVL.u],["l",EVL.l]]);
+  $("#rTyp").innerHTML=op([["","Any typing"],["t1","Single-type only"],["tm","Team shares a type"]]);
+  $("#rLv").innerHTML=op([["","Levels: as built"],...RL_LV.map(v=>["v"+v,"Flat level "+v])]);
+  for(const id of["rBst","rGen","rEvo","rTyp","rLv","rNs","rNg","rNi"])$("#"+id).onchange=rulesRead;
+  $("#rClr").onclick=()=>{RL=ruleParse("");rulesSave();rulesSync();roster();teamUI()}}
+ $("#rBst").value=RL.b||"";$("#rGen").value=RL.g?"g"+RL.g:RL.u?"u"+RL.u:"";$("#rEvo").value=RL.e;$("#rTyp").value=RL.t1?"t1":RL.tm?"tm":"";$("#rLv").value=RL.v?"v"+RL.v:"";
+ $("#rNs").checked=!!RL.ns;$("#rNg").checked=!!RL.ng;$("#rNi").checked=!!RL.ni;
+ rulesStrip();rulesMsgUI()}
+function rulesRead(){const old=RL,v=id=>$("#"+id).value,k=[v("rBst")&&"b"+v("rBst"),$("#rNs").checked&&"ns",$("#rNg").checked&&"ng",$("#rNi").checked&&"ni",v("rTyp"),v("rEvo")&&"e"+v("rEvo"),v("rGen"),v("rLv")].filter(Boolean).join(".");
+ RL=ruleParse(k);rulesSave();if(old.v&&!RL.v)for(const p of picks)delete p.lv;rulesSync();roster();teamUI()}
+// Random team that satisfies the rules (online setup only)
+function pvpRandom(n){const pl=DEX.filter(d=>speciesOK(RL,d)&&viable(d)),pref=RL.e?pl:pl.filter(d=>d.full&&!d.forme),p2=pref.length>=n*3?pref:pl,
+  hi=Math.min(RL.b||600,600),lo=hi-130,str=p2.filter(d=>bst(d)>=lo&&bst(d)<=hi),pool2=str.length>=n*3?str:p2;let best=[];
+ for(let k=0;k<200;k++){const out=[];for(const d of pool2.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])){if(usedOf(out)+cost(d)>n||!teamCompat(RL,d,out))continue;out.push(newPick(d));if(usedOf(out)==n)break}
+  if(usedOf(out)==n){best=out;break}if(usedOf(out)>usedOf(best))best=out}
+ best.forEach(rulesFix);return limitMega(best)}
+// Guest-side check of the host's team (first state snapshot) and that the guest's own team came through unchanged.
+function pvVerify(s){const r=PV.rules,ht=s.e&&s.p&&s.p.team,gt=s.e&&s.e.team;
+ if(!Array.isArray(ht)||!Array.isArray(gt)||!ht.length||ht.length>6)return"the host's team is invalid";
+ if(usedOf(ht)>PV.size)return"the host's team is too big";
+ const bad=rTeamCheck(r,ht,true);if(bad.length)return"the host's team breaks the rules ("+bad[0]+")";
+ if(gt.length!=PV.mine.length||gt.some((m,i)=>m.d.id!=PV.mine[i]))return"your team was changed by the host";
+ return""}
 /* ================= ONLINE DUEL (PvP) =================
    The room creator's browser ("host", slot 0) runs the whole battle engine, with the guest's team as the foe. Each turn both players send a choice; the host
    simulates the turn and streams what happened (log lines, HP boxes, sprites, animations) plus a state snapshot to the guest, whose screen is a mirrored view.
    The Worker (portabattle-worker.js) only pairs players and relays messages. */
 const MP_URL="https://portabattle.rhubix74.workers.dev";   // paste your deployed worker URL here (or leave empty: the Online Duel screen asks for it once and remembers it)
 let PV=null;       // active online match
-const MPS={prof:null,ws:null,pingT:null,stage:"off",queue:false,roster:[null,null],slot:0,size:3,code:"",ready:false};
+const MPS={cat:"",want:null,chk:false,prof:null,ws:null,pingT:null,stage:"off",queue:false,roster:[null,null],slot:0,size:3,code:"",ready:false};
 try{MPS.prof=JSON.parse(localStorage.getItem("pb_profile")||"null")}catch(e){}
 const mpUrl=()=>(MP_URL||(()=>{try{return localStorage.getItem("pb_mp_url")||""}catch(e){return""}})()).replace(/\/$/,"");
 const mpEsc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1371,7 +1469,7 @@ function mpRefresh(){
  $("#mpSrv").classList.toggle("hide",!!url&&!!(MP_URL));$("#mpUrl").value=url;
  $("#mpNameRow").classList.toggle("hide",!!prof);
  $("#mpWho").innerHTML=prof?`Trainer: <b>${mpEsc(prof.name)}</b>`:"";
- $("#mpTeamSum").innerHTML=`<b>Your team</b> (${mpPartyLine()})`;
+ $("#mpTeamSum").innerHTML=`<b>Your team</b> (${mpPartyLine()})`;$("#mpRulesA").innerHTML="<b>Rules:</b> "+mpEsc(ruleText(ruleParse(MPS.cat)));
  const can=!!url&&!!prof;for(const id of["mpRand","mpCreate","mpJoin"])$("#"+id).disabled=!can;
  mpTop()}
 async function mpTop(){
@@ -1379,9 +1477,9 @@ async function mpTop(){
  const r=await mpApi("/top?board=wins");
  box.innerHTML=r.ok&&r.j.rows&&r.j.rows.length?`<b>Top duelists</b>`+r.j.rows.slice(0,8).map((x,i)=>`<div class="pl"><b>${i+1}. ${mpEsc(x.name)}</b><em>${x.wins}W ${x.losses||0}L</em></div>`).join(""):""}
 function mpOpen(){ // from the team builder
- if(!picks.length||usedOf(picks)!=size()){return}
- MPS.size=+$("#size").value;$("#setup").classList.add("hide");mpMsg("");mpShow("menu");mpRefresh()}
-$("#mpBack").onclick=()=>{mpClose();mpShow("off");$("#setup").classList.remove("hide")};
+ if(!picks.length||usedOf(picks)!=size()||rTeamCheck(RL,picks,true).length){return}
+ MPS.size=+$("#size").value;MPS.cat=ruleKey(RL);$("#setup").classList.add("hide");mpMsg("");mpShow("menu");mpRefresh()}
+$("#mpBack").onclick=()=>{mpClose();mpShow("off");$("#setup").classList.remove("hide");if(mode=="pvp"){rulesSync();roster();teamUI()}};
 $("#mpUrlSave").onclick=()=>{const v=$("#mpUrl").value.trim();try{localStorage.setItem("pb_mp_url",v)}catch(e){}mpMsg(v?"Server saved.":"");mpRefresh()};
 $("#mpNameGo").onclick=async()=>{
  const name=$("#mpNameIn").value.trim();
@@ -1414,24 +1512,31 @@ async function mpEnsure(){if(!MPS.prof||!mpUrl()){mpMsg("Set the server and crea
  const r=await mpApi("/register",{id:MPS.prof.id,name:MPS.prof.name,token:MPS.prof.token});
  if(!r.ok){mpMsg(r.j&&r.j.error||r.err||"Server error "+r.status);return false}return true}
 function mpEnterRoom(code,kind){
- MPS.code=code;MPS.roster=[null,null];MPS.ready=false;
- mpOpenWs("/mp/room/"+code+"?size="+MPS.size+(kind=="create"?"&create=1":kind=="matched"?"&matched=1":""),mpOnRoomMsg,t=>{mpShow("menu");mpMsg(t)});
+ MPS.code=code;MPS.roster=[null,null];MPS.ready=false;MPS.chk=false;MPS.want=kind=="join"?null:MPS.cat;
+ mpOpenWs("/mp/room/"+code+"?size="+MPS.size+(kind=="join"?"":"&cat="+encodeURIComponent(MPS.cat))+(kind=="create"?"&create=1":kind=="matched"?"&matched=1":""),mpOnRoomMsg,t=>{mpShow("menu");mpMsg(t)});
  mpShow("lobby");$("#mpCodeBig").textContent=code;mpRenderLobby()}
 $("#mpCodeBig").onclick=()=>{try{navigator.clipboard.writeText(MPS.code);$("#mpStatus").textContent="Code copied"}catch(e){}};
 $("#mpCreate").onclick=async()=>{mpMsg("");if(!await mpEnsure())return;mpEnterRoom(mpCodeGen(),"create")};
 $("#mpJoin").onclick=async()=>{mpMsg("");const c=$("#mpCode").value.trim();if(!/^[A-Z2-9]{5}$/.test(c)){mpMsg("Enter the 5-character match code.");return}if(!await mpEnsure())return;mpEnterRoom(c,"join")};
 $("#mpRand").onclick=async()=>{mpMsg("");if(!await mpEnsure())return;MPS.queue=true;mpShow("search");$("#mpCodeBig").textContent="···";mpRenderLobby();
- mpOpenWs("/mp/queue/"+MPS.size,m=>{if(m.t=="matched"){MPS.queue=false;mpEnterRoom(m.code,"matched")}else if(m.t=="err"){MPS.queue=false;mpShow("menu");mpMsg(m.msg||"Matchmaking failed")}},t=>{MPS.queue=false;mpShow("menu");mpMsg(t)})};
+ mpOpenWs("/mp/queue/"+MPS.size+(MPS.cat?"?cat="+encodeURIComponent(MPS.cat):""),m=>{if(m.t=="matched"){MPS.queue=false;mpEnterRoom(m.code,"matched")}else if(m.t=="err"){MPS.queue=false;mpShow("menu");mpMsg(m.msg||"Matchmaking failed")}},t=>{MPS.queue=false;mpShow("menu");mpMsg(t)})};
 $("#mpLeave").onclick=()=>{MPS.queue=false;mpClose();MPS.roster=[null,null];mpShow("menu");mpRefresh()};
 $("#mpReady").onclick=()=>{if(MPS.queue)return;MPS.ready=!MPS.ready;mpSend({t:"ready",v:MPS.ready});mpRenderLobby()};
 function mpRenderLobby(){
  const s=MPS.queue,n=MPS.roster.filter(Boolean).length;
+ $("#mpRules").innerHTML="<b>Rules:</b> "+mpEsc(ruleText(ruleParse(MPS.cat)));
  $("#mpStatus").textContent=s?`Searching for a ${MPS.size}-point opponent…`:n<2?"Waiting for an opponent — share the code":"Both trainers are here — press Ready";
  $("#mpRoster").innerHTML=s?`<div class="pl"><b>${mpEsc(MPS.prof.name)}</b><em>searching</em></div>`:[0,1].map(i=>{const p=MPS.roster[i];return p?`<div class="pl"><b>${mpEsc(p.name)}${i==MPS.slot?" (you)":""}</b><em class="${p.ready?"rdy":""}">${p.ready?"READY":"not ready"}</em></div>`:`<div class="pl"><b style="opacity:.5">Waiting for trainer…</b></div>`}).join("");
  $("#mpReady").classList.toggle("hide",s);$("#mpReady").textContent=MPS.ready?"Not ready":"Ready";$("#mpReady").disabled=n<2}
 function mpOnRoomMsg(m){
  if(m.t=="err"){mpClose();mpShow("menu");mpMsg(m.msg||"Could not join");return}
- if(m.t=="room"){MPS.slot=m.you;MPS.roster=m.players;const me=m.players[m.you];if(me)MPS.ready=me.ready;if(MPS.stage=="lobby")mpRenderLobby();return}
+ if(m.t=="room"){
+  if(!MPS.chk){MPS.chk=true;const rc=m.cat||"";
+   if(m.cat===undefined&&MPS.want){mpClose();mpShow("menu");mpMsg("The match server is out of date and can't enforce rules. Redeploy portabattle-worker.js, or clear your rules.");return}
+   MPS.cat=rc;const r=ruleParse(rc),bad=rTeamCheck(r,picks,true);
+   if(bad.length){mpClose();RL=r;rulesSave();mode="pvp";rulesStrip();mpShow("off");$("#setup").classList.remove("hide");rulesSync();roster();teamUI();
+    RNOTE=`That match uses these rules: ${ruleText(r)}. Your team was adjusted — fill any empty slots, then join again.`;rulesMsgUI();return}}
+  MPS.slot=m.you;MPS.roster=m.players;const me=m.players[m.you];if(me)MPS.ready=me.ready;if(MPS.stage=="lobby")mpRenderLobby();return}
  if(m.t=="go"){pvStart(m);return}
  if(m.t=="m"&&PV){pvOn(m.d);return}
  if(m.t=="left"&&PV){pvPeerLeft();return}}
@@ -1450,7 +1555,7 @@ const pvFix=(s,c)=>pvValid(s,c)?c:(cur(s).lock||cur(s).moves[0]);
 const pvClean=t=>{const seen=new Set;return t.map(p=>{const q=fixMoves({...p,moves:[...p.moves]});if(q.item){if(seen.has(q.item))q.item="";else seen.add(q.item)}return q})}; // item clause
 /* ---- match start ---- */
 function pvStart(m){
- PV={ws:MPS.ws,slot:m.you,host:m.you==0,size:MPS.size,names:m.players.map(p=>p&&p.name),pc:null,ec:null,running:false,phase:"",oldSleep:R.sleep};
+ PV={rules:ruleParse(MPS.cat),mine:picks.map(p=>p.d.id),ws:MPS.ws,slot:m.you,host:m.you==0,size:MPS.size,names:m.players.map(p=>p&&p.name),pc:null,ec:null,running:false,phase:"",oldSleep:R.sleep};
  MPS.stage="play";mpShow("play");mode="pvp";$("#again").textContent="Leave match";
  if(!PV.host){pvSend({k:"team",txt:exportTeam(pvClean(picks))});$("#status").classList.remove("hide");$("#status").textContent="Waiting for the host to start the battle…"}
  else{$("#status").classList.remove("hide");$("#status").textContent="Waiting for your opponent's team…"}}
@@ -1464,9 +1569,12 @@ function pvOnHost(d){
  if(d.k=="repl"&&PV.replE&&pvValid(E,d.i)){const f=PV.replE;PV.replE=null;f(d.i)}}
 async function pvStartHost(txt){
  const foeT=importTeam(txt);
- if(!foeT.length||foeT.length>6||usedOf(foeT)>PV.size){pvSend({t:"reject"});pvEnd("The opponent sent an invalid team. Match cancelled.");return}
+ if(!foeT.length||foeT.length>6||usedOf(foeT)>PV.size){pvSend({t:"reject",why:"it is not a valid team"});pvEnd("The opponent sent an invalid team. Match cancelled.");pvReport(-1);return}
+ const rl=PV.rules,lvl=t=>rl.v?t.map(p=>({...p,lv:rl.v})):t,fb=rTeamCheck(rl,foeT,false),hb=rTeamCheck(rl,picks,false);
+ if(fb.length||hb.length){const w=(fb.length?fb:hb)[0];pvSend({t:"reject",why:(fb.length?"your team":"the host's team")+" breaks the match rules ("+w+")"});
+  pvEnd(fb.length?`The opponent's team breaks the match rules (${w}). Match cancelled.`:`Your team breaks the match rules (${w}). Match cancelled.`);pvReport(-1);return}
  R.sleep=true;
- P=mkSide(pvClean(picks.map(p=>({...p,moves:[...p.moves]}))),"\u0001");E=mkSide(pvClean(foeT),"\u0002");P.bag=[];E.bag=[];
+ P=mkSide(pvClean(lvl(picks.map(p=>({...p,moves:[...p.moves]})))),"\u0001");E=mkSide(pvClean(lvl(foeT)),"\u0002");P.bag=[];E.bag=[];
  await pvBegin()}
 async function pvBegin(){
  over=false;busy=true;W={t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;PV.phase="";
@@ -1531,7 +1639,7 @@ function pvPeerLeft(){
 function pvConnLost(){if(over)return;over=true;busy=false;stopMusic();say("<b>Connection to the match server was lost.</b>");$("#again").classList.remove("hide");if(P&&E)controls()}
 function pvEnd(msg){over=true;say(`<b>${msg}</b>`);stopMusic();$("#again").classList.remove("hide");$("#battle").classList.remove("hide");$("#mp").classList.add("hide")}
 /* ---- guest side: a mirrored view of the host's battle ---- */
-function pvOnGuest(d){
+function pvOnGuest(d){if(PV.dead)return;
  if(d.t=="start"){$("#status").classList.add("hide");over=false;busy=true;menu="main";W={t:null,n:0};P=E=null;$("#log").innerHTML="";
   for(const x of["#home","#setup","#chpanel","#again","#mp"])$(x).classList.add("hide");$("#battle").classList.remove("hide");$("#moves").innerHTML=$("#switches").innerHTML=$("#bagmsg").innerHTML="";startMusic(themeFor())}
  else if(d.t=="env")setEnv(d.i,d.sd);
@@ -1541,9 +1649,11 @@ function pvOnGuest(d){
  else if(d.t=="cls")$("#m"+(d.n==1?2:1)).className=d.c;
  else if(d.t=="state")pvApplyState(d);
  else if(d.t=="over")pvGuestOver(d.w);
- else if(d.t=="reject"){pvEnd("The host rejected your team. Match cancelled.")}}
+ else if(d.t=="reject"){PV.dead=true;pvEnd("The host rejected your team"+(d.why?": "+String(d.why).slice(0,160):"")+". Match cancelled.");pvReport(-1)}}
 function pvApplyState(m){
- const s=JSON.parse(m.s);P=s.e;E=s.p;P.who="";E.who="The foe's ";W={t:s.W.t,n:s.W.n<0?Infinity:s.W.n};over=!!s.over;megaSel=zSel=false;bagSel=null;menu="main";
+ if(PV.dead)return;const s=JSON.parse(m.s);
+ if(!PV.vfy){PV.vfy=true;const why=pvVerify(s);if(why){PV.dead=true;pvEnd("Match cancelled: "+why+".");pvReport(-1);return}}
+ P=s.e;E=s.p;P.who="";E.who="The foe's ";W={t:s.W.t,n:s.W.n<0?Infinity:s.W.n};over=!!s.over;megaSel=zSel=false;bagSel=null;menu="main";
  busy=!(m.ask=="move"||m.ask=="switch");controls();if(m.ask=="wait")pvWaitNote()}
 function pvGuestOver(w,local,msg){
  if(over&&!local)return;if(local&&over)return;
