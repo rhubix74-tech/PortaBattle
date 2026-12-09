@@ -102,19 +102,20 @@ button.on{background:linear-gradient(#ff7a6e,var(--red));color:#fff;border-color
 .info{width:232px;max-width:58%;background:linear-gradient(#fff,#e4ecf8);color:var(--ink);border:3px solid var(--navy);border-radius:8px 22px 8px 22px;padding:6px 13px 7px;box-shadow:0 3px 0 #0003,inset 0 -3px 0 #c3d1ea}
 #i2{left:10px;top:10px}#i1{right:10px;bottom:10px}
 /* boss HUD: challenge final boss only */
-#bosshud{position:absolute;left:8px;right:46px;top:8px;z-index:3;margin:0;padding:8px 14px 10px;border-radius:14px;color:#fff;background:linear-gradient(#232d4f,#0c1122);border:3px solid #070b16;box-shadow:0 0 0 2px #b98a1e,0 6px 18px #0007,inset 0 1px 0 #fff2,inset 0 0 30px #0009;overflow:hidden}
+#bosshud{position:absolute;left:8px;top:8px;width:min(54%,460px);z-index:3;margin:0;padding:5px 11px 7px;border-radius:12px;color:#fff;background:linear-gradient(#232d4f,#0c1122);border:3px solid #070b16;box-shadow:0 0 0 2px #b98a1e,0 6px 18px #0007,inset 0 1px 0 #fff2,inset 0 0 30px #0009;overflow:hidden}
 #bosshud::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff0 0 18px,#fff05 18px 20px);pointer-events:none}
-.bh-top{position:relative;display:flex;align-items:center;gap:9px;font:800 15px var(--hd);z-index:1;min-width:0;color:#ffe9a8}
-.bh-tag{flex:0 0 auto;font:800 10px/1.6 Nunito,sans-serif;letter-spacing:.16em;padding:0 8px;border-radius:6px;background:#b98a1e;color:#1a1206}
-#bhname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
-#bhlv{flex:0 0 auto;font:800 13px var(--hd);opacity:.9;white-space:nowrap}
-.bh-meta{position:relative;display:flex;align-items:center;gap:6px;margin-top:3px;z-index:1;font:800 13px Nunito,sans-serif;color:#fff}
+.bh-top{position:relative;display:flex;align-items:center;gap:7px;font:800 12px var(--hd);z-index:1;min-width:0;color:#ffe9a8}
+.bh-tag{flex:0 0 auto;font:800 9px/1.5 Nunito,sans-serif;letter-spacing:.14em;padding:0 6px;border-radius:5px;background:#b98a1e;color:#1a1206}
+#bhname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#bhlv{flex:0 0 auto;font:800 11px var(--hd);opacity:.9;white-space:nowrap}
+.bh-meta{position:relative;display:flex;align-items:center;gap:5px;margin-top:0;z-index:1;font:800 11px Nunito,sans-serif;color:#fff}
 #bhtypes{display:flex;gap:3px;flex:0 1 auto;overflow:hidden}
+#bhtypes .t{font-size:9px;padding:0 5px}
 #bhhp{margin-left:auto;flex:0 0 auto;white-space:nowrap}
-@media(max-width:560px){#bhname{white-space:normal;line-height:1.05;font-size:15px}.bh-top .t,.bh-meta .t{font-size:9px;padding:0 5px}#bhlv{display:none}}
-.bh-bar{position:relative;height:16px;margin-top:7px;border-radius:9px;overflow:hidden;background:#0a0f1e;border:2px solid #000;z-index:1;box-shadow:inset 0 2px 6px #000a}
-.bh-bar u{position:absolute;inset:0;border-radius:7px;background:#ff6a6a;opacity:.5;transition:width .9s ease .3s}
-.bh-bar i{position:absolute;inset:0;border-radius:7px;background:linear-gradient(#ffe08a 0 38%,#e0952a 38%);transition:width .5s ease}
+@media(max-width:560px){#bosshud{width:calc(50% - 6px);padding:4px 9px 6px}#battle.bossmode #m2 img{transform:scale(.9)}#bhname{font-size:13px}#bhlv,#bhtypes{display:none}.bh-meta{font-size:10px}.bh-tag{font-size:8px;padding:0 5px}}
+.bh-bar{position:relative;height:10px;margin-top:4px;border-radius:6px;overflow:hidden;background:#0a0f1e;border:2px solid #000;z-index:1;box-shadow:inset 0 2px 6px #000a}
+.bh-bar u{position:absolute;inset:0;border-radius:5px;background:#ff6a6a;opacity:.5;transition:width .9s ease .3s}
+.bh-bar i{position:absolute;inset:0;border-radius:5px;background:linear-gradient(#ffe08a 0 38%,#e0952a 38%);transition:width .5s ease}
 .bh-bar i.lo{background:linear-gradient(#ffb0b0 0 38%,#e02f2f 38%)}
 .bh-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#0007 calc(10% - 2px) 10%)}
 #bosshud.low .bh-bar i{animation:bhPulse .9s infinite alternate}
@@ -122,8 +123,8 @@ button.on{background:linear-gradient(#ff7a6e,var(--red));color:#fff;border-color
 @keyframes bhPulse{from{filter:brightness(1)}to{filter:brightness(1.5)}}
 @media(prefers-reduced-motion:reduce){.bh-bar i,.bh-bar u{transition:none!important}#bosshud.low .bh-bar i{animation:none}}
 #battle.bossmode #i2{display:none}
-@media(min-width:561px){#battle.bossmode #wx{top:112px!important}}
-@media(max-width:560px){#battle.bossmode #wx{top:110px!important}}
+@media(min-width:561px){#battle.bossmode #wx{top:84px!important}}
+@media(max-width:560px){#battle.bossmode #wx{top:76px!important}}
 @media(max-width:520px){#battle.bossmode #wx{top:auto!important;bottom:8px}}
 .info .nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:800 17px/1.1 var(--hd)}
 .info .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -498,7 +499,7 @@ function sprite(el,d,side,animated){
 
 /* ---------- setup ---------- */
 let picks=[],P,E,busy=false,over=false;
-let bossFight=false,bossGhostPct=100,bossHealLeft=0,bossTurn=0; // final-boss state: fixed HP pool, capped hits, fading heal budget
+let bossFight=false,bossGhostPct=100,bossHealLeft=0,bossTurn=0; // final-boss state: fixed HP pool, fading heal budget
 const badge=t=>`<span class="t" style="background:${COL[TYPES.indexOf(t)]}">${t}</span>`;
 const size=()=>+(side=="foe"&&mode!="ch"?$("#fsize"):$("#size")).value,used=()=>picks.reduce((a,p)=>a+cost(p.d),0);
 const cards=new Map;
@@ -917,7 +918,6 @@ const pri=(m,mv)=>(mv.pri||0)+(m.ab=="prankster"&&mv.cat=="x"?1:0)+(m.ab=="galew
 function inflict(s,st,loud){const m=cur(s);if(st=="slp"&&(mode=="custom"||mode=="pvp")&&R.sleep&&s.team.some(x=>x!=m&&x.hp>0&&x.st=="slp")){if(loud)say("But it failed! (Sleep Clause)");return}if(m.st||m.hp<=0||IMMUNE[st].some(t=>m.d.types.includes(t))||(AIM[m.ab]||[]).includes(st)||st=="frz"&&WT()=="sun"||m.ab=="leafguard"&&WT()=="sun"){if(loud)say("But it failed!");return}m.st=st;if(st=="slp"){m.slp=1+rnd(3);if(m.ab=="earlybird")m.slp>>=1}m.tox=0;say(`${name(s)} ${WORD[st]}!`);info(s);items(s);
  if(m.ab=="synchronize"&&!NOSYNC&&["brn","par","psn","tox"].includes(st)){const fo=opp(s);if(cur(fo).hp>0){say(`${name(s)}'s Synchronize shared the status!`);inflict(fo,st)}}}
 function hurt(s,v,direct){const m=cur(s);
- if(direct&&bossFight&&s==P&&DIFF.bossHitCap){const cap=Math.max(1,Math.floor(m.max*DIFF.bossHitCap));if(v>cap)v=cap} // no one-shot bosses: a single hit can't take more than this share of your active Pokémon's HP
  if(direct&&v>=m.hp){if(m.hp==m.max&&(m.item=="focussash"||m.ab=="sturdy")){v=m.hp-1;if(m.item=="focussash"){m.item="";say(`${name(s)} hung on using its Focus Sash!`)}else say(`${name(s)} endured the hit!`)}
   else if(m.item=="focusband"&&Math.random()<.1){v=m.hp-1;say(`${name(s)} hung on using its Focus Band!`)}}
  const r=Math.min(v,m.hp);m.hp-=r;info(s);return r}
@@ -1142,7 +1142,7 @@ H("Oran Berry",{hp:10});H("Sitrus Berry",{pct:.25});H("Lum Berry",{cure:1});H("C
 const BAGKEYS=Object.keys(BI);
 let bagPick=["potion","superpotion","fullheal"],bagSel=null;
 bagPick.forEach((v,k)=>{const sel=document.createElement("select");for(const id in BI)sel.add(new Option(BI[id][0],id));sel.value=v;sel.onchange=()=>bagPick[k]=sel.value;$("#bag").append(sel)});
-const okTarget=(id,m)=>{const fx=BI[id][1],c=fx.cure,on=m==cur(P);if(fx.rev)return m.hp<=0;if(m.hp<=0)return false;
+const okTarget=(id,m,sd)=>{const fx=BI[id][1],c=fx.cure,on=m==cur(sd||P);if(fx.rev)return m.hp<=0;if(m.hp<=0)return false;
  if(fx.boost)return on&&m.b[fx.boost[0]]<6;if(fx.dh)return on&&!m.dh;
  const has=c==1?(m.st||m.conf):c=="conf"?m.conf:c?(m.st==c||c=="psn"&&m.st=="tox"):false;return !!(((fx.hp||fx.pct)&&m.hp<m.max)||has)};
 function applyItem(id,m){const fx=BI[id][1],c=fx.cure,o=[];
@@ -1181,7 +1181,7 @@ function controls(){
  else if(menu=="pouch"){
   if(bagSel==null){$("#bagmsg").textContent="Pouch — choose an item:";P.bag.forEach((id,i)=>btn(sw,BI[id][0],()=>{bagSel=i;controls()},off,"item"));back(sw)}
   else{$("#bagmsg").textContent=`Use ${BI[P.bag[bagSel]][0]} on:`;
-   P.team.forEach((m,i)=>pcard(m,()=>{const k=bagSel;bagSel=null;useBag(k,i)},off||!okTarget(P.bag[bagSel],m)));
+   P.team.forEach((m,i)=>pcard(m,()=>{const k=bagSel;bagSel=null;if(PV)pvBag(k,i);else useBag(k,i)},off||!okTarget(P.bag[bagSel],m)));
    btn(sw,"Cancel",()=>{bagSel=null;controls()},busy,"back")}}
  else if(menu=="mon"){
   if(forced)$("#bagmsg").textContent="Choose your next Pokémon:";
@@ -1251,7 +1251,7 @@ function chRender(){
  h+=`<div style="margin:8px 0"><b>Pouch</b> (${P.bag.length}/${BAGMAX}) — tap an item, then a Pokémon</div><div class="row">`+(P.bag.length?P.bag.map((id,i)=>`<button data-a="sel" data-v="${i}" ${sel==i?'style="outline:2px solid #fd5"':""}>${BI[id][0]}</button>`).join(""):"<i>empty</i>")+`</div>`;
  if(ph=="reward")h+=`<p style="margin:10px 0">Victory! You earned ₽${CH.reward}.</p><button data-a="cont">Continue</button>`;
  else if(ph=="shop")h+=`<div style="margin:10px 0"><b>Poké Mart</b></div><div class="grid">`+CH.stock.map(id=>{const p=PRICE[id]??300;return`<button data-a="buy" data-v="${id}" ${CH.money>=p&&P.bag.length<BAGMAX?"":"disabled"}>${BI[id][0]}<small style="display:block">₽${p}</small></button>`}).join("")+`</div><div style="margin:10px 0"><b>Recruit a Pokémon</b> — replaces a team member (new one starts at full HP)</div>`+(CH.off!=null?`<div style="color:#fd5;margin-bottom:6px">Choose which teammate to replace with ${CH.offers[CH.off].p.d.n}:</div><button data-a="canc">Cancel</button>`:`<div class="grid3">`+(CH.offers.length?CH.offers.map((o,i)=>`<button data-a="off" data-v="${i}" ${CH.money>=o.price?"":"disabled"}><b>${o.p.d.n}</b><br>${o.p.d.types.map(badge).join("")}${/^choice/.test(o.p.item)?'<small style="display:block;color:#fd5">⚠ '+ITEMS[o.p.item][0]+'</small>':""}<small style="display:block">BST ${bst(o.p.d)} · ₽${o.price}</small></button>`).join(""):"<i>sold out</i>")+`</div>`)+`<button data-a="leave" style="margin-top:8px">Leave shop</button>`;
- else h+=`<div style="margin:10px 0"><b>${CH.label}</b>${t=="boss"?` — ${DIFF.bossHP[CH.size==6?1:0].toLocaleString()} HP · every boss has the same HP pool${DIFF.bossStat>1?`, +${Math.round((DIFF.bossStat-1)*100)}% stats`:""} · no held item · each hit capped at ${Math.round(DIFF.bossHitCap*100)}% of a teammate's HP · its healing fades over time`:""}</div><div>${CH.foe.map(p=>`${p.d.n} ${p.d.types.map(badge).join("")}`).join(" · ")}</div><button data-a="go" style="margin-top:8px">${t=="boss"?"Face the boss!":"Battle!"}</button>`;
+ else h+=`<div style="margin:10px 0"><b>${CH.label}</b>${t=="boss"?` — ${DIFF.bossHP[CH.size==6?1:0].toLocaleString()} HP · every boss has the same HP pool${DIFF.bossStat>1?`, +${Math.round((DIFF.bossStat-1)*100)}% stats`:""} · no held item · its healing fades over time`:""}</div><div>${CH.foe.map(p=>`${p.d.n} ${p.d.types.map(badge).join("")}`).join(" · ")}</div><button data-a="go" style="margin-top:8px">${t=="boss"?"Face the boss!":"Battle!"}</button>`;
  el.innerHTML=h}
 const CHA={
  sel:i=>{CH.sel=CH.sel==i?null:+i;CH.off=null;CH.msg="";chRender()},
@@ -1275,16 +1275,16 @@ $("#chpanel").onclick=e=>{const b=e.target.closest("button[data-a]");if(b&&!b.di
 // ---------- difficulty ----------
 // off/grow: foe base-stat target = your team avg + off + grow*trainersBeaten.  lean: how hard foes pick types that counter your team.
 // cut(fn,size): how many fewer Pokémon the foe brings.  mis/noise: AI misplays and sloppiness.  zc/megaFoe: foe Z-Move / Mega usage.
-// fstat: foe stat multiplier.  bossHP[3v3,6v6]: one fixed HP pool per difficulty.  bossHitCap: max share of a teammate's HP one hit may take.  bossStat: boss stat multiplier.  money/rest/bag: your economy and recovery.
+// fstat: foe stat multiplier.  bossHP[3v3,6v6]: one fixed HP pool per difficulty.  bossStat: boss stat multiplier.  money/rest/bag: your economy and recovery.
 const DIFFS={
  easy:{label:"Easy",desc:"Weaker, less coordinated foes, smaller enemy teams early, generous healing and rewards. Randomly generated Pokémon never hold Choice items.",
-  off:-120,grow:8,lean:0,cut:(f,n)=>f<2?1:0,mis:.3,noise:1.2,zc:.1,megaFoe:.25,swapMis:.5,fstat:.93,noChoice:true,bossHP:[750,1100],bossHitCap:.3,bossStat:1,money:1.4,rest:.55,custOff:-40,cfstat:.98,
+  off:-120,grow:8,lean:0,cut:(f,n)=>f<2?1:0,mis:.3,noise:1.2,zc:.1,megaFoe:.25,swapMis:.5,fstat:.93,noChoice:true,bossHP:[750,1100],bossStat:1,money:1.4,rest:.55,custOff:-40,cfstat:.98,
   bag:["hyperpotion","hyperpotion","hyperpotion","maxrevive","maxrevive","fullheal"],six:{fstat:.88,cfstat:1.03}},
  normal:{label:"Normal",desc:"A fair fight: foes keep pace with your team and punish bad matchups, but you can out-play them.",
-  off:-100,grow:16,lean:.12,cut:()=>0,mis:.15,noise:.8,zc:.4,megaFoe:.8,swapMis:.3,fstat:.87,noChoice:false,bossHP:[900,1300],bossHitCap:.34,bossStat:1.03,money:1,rest:.5,custOff:0,cfstat:1.01,
+  off:-100,grow:16,lean:.12,cut:()=>0,mis:.15,noise:.8,zc:.4,megaFoe:.8,swapMis:.3,fstat:.87,noChoice:false,bossHP:[900,1300],bossStat:1.03,money:1,rest:.5,custOff:0,cfstat:1.01,
   bag:["hyperpotion","hyperpotion","hyperpotion","maxrevive","maxrevive"],six:{fstat:.84,cfstat:1.06}},
  hard:{label:"Hard",desc:"Foes scale quickly, counter-pick your types, play sharply and use Mega/Z-Moves. Recovery and money are tighter.",
-  off:-70,grow:18,lean:.25,cut:()=>0,mis:.06,noise:.5,zc:.7,megaFoe:1,swapMis:.15,fstat:.86,noChoice:false,bossHP:[1100,1550],bossHitCap:.4,bossStat:1.07,money:.9,rest:.4,custOff:30,cfstat:1.03,
+  off:-70,grow:18,lean:.25,cut:()=>0,mis:.06,noise:.5,zc:.7,megaFoe:1,swapMis:.15,fstat:.86,noChoice:false,bossHP:[1100,1550],bossStat:1.07,money:.9,rest:.4,custOff:30,cfstat:1.03,
   bag:["hyperpotion","hyperpotion","maxrevive"],six:{fstat:.81,cfstat:1.05}}};
 let DK="normal",DIFF=DIFFS.normal;
 const dEff=(k,n)=>({...DIFFS[k],...(n==6?DIFFS[k].six:{})}); // 6v6 runs use the "six" overrides
@@ -1549,11 +1549,22 @@ let clsObs=null;const clsLast={};
 function pvWatch(on){if(clsObs){clsObs.disconnect();clsObs=null}if(!on)return;
  clsObs=new MutationObserver(()=>{for(const n of[1,2]){const c=$("#m"+n).className;if(clsLast[n]!==c){clsLast[n]=c;pvSend({t:"cls",n,c})}}});
  for(const n of[1,2])clsObs.observe($("#m"+n),{attributes:true,attributeFilter:["class"]})}
-function pvValid(s,c){const m=cur(s);if(typeof c=="number")return Number.isInteger(c)&&c>=0&&c<s.team.length&&c!=s.i&&s.team[c].hp>0;
+function pvValid(s,c){const m=cur(s);
+ if(typeof c=="string"&&c.startsWith("b:")){const[,id,ti]=c.split(":");return !!BI[id]&&s.bag.includes(id)&&!!s.team[+ti]&&okTarget(id,s.team[+ti],s)}
+ if(typeof c=="number")return Number.isInteger(c)&&c>=0&&c<s.team.length&&c!=s.i&&s.team[c].hp>0;
  return typeof c=="string"&&m.moves.includes(c)&&(!m.lock||m.lock==c)}
 const pvFix=(s,c)=>pvValid(s,c)?c:(cur(s).lock||cur(s).moves[0]);
 const pvClean=t=>{const seen=new Set;return t.map(p=>{const q=fixMoves({...p,moves:[...p.moves]});if(q.item){if(seen.has(q.item))q.item="";else seen.add(q.item)}return q})}; // item clause
 /* ---- match start ---- */
+const PV_BAG=["revive","revive","revive","maxpotion","maxpotion","maxpotion"]; // starting pouch for both trainers in a duel
+function pvBag(bi,ti){const id=P.bag[bi];if(id)pvChoose("b:"+id+":"+ti)}
+function pvItem(s,c){ // apply a bag choice made by either trainer
+ const[,id,ti]=c.split(":"),t=s.team[+ti],k=s.bag.indexOf(id);
+ if(k<0||!t||!okTarget(id,t,s))return;
+ s.bag.splice(k,1);
+ const who=PV.names&&PV.names[s==P?0:1]||(s==P?"You":"The foe");
+ say(`<b>${mpEsc(who)}</b> used <b>${BI[id][0]}</b> on <b>${t.d.n}</b>!`);applyItem(id,t).forEach(x=>say(x));
+ drawMon(s,num(s))}
 function pvStart(m){
  PV={rules:ruleParse(MPS.cat),mine:picks.map(p=>p.d.id),ws:MPS.ws,slot:m.you,host:m.you==0,size:MPS.size,names:m.players.map(p=>p&&p.name),pc:null,ec:null,running:false,phase:"",oldSleep:R.sleep};
  MPS.stage="play";mpShow("play");mode="pvp";$("#again").textContent="Leave match";
@@ -1574,7 +1585,7 @@ async function pvStartHost(txt){
  if(fb.length||hb.length){const w=(fb.length?fb:hb)[0];pvSend({t:"reject",why:(fb.length?"your team":"the host's team")+" breaks the match rules ("+w+")"});
   pvEnd(fb.length?`The opponent's team breaks the match rules (${w}). Match cancelled.`:`Your team breaks the match rules (${w}). Match cancelled.`);pvReport(-1);return}
  R.sleep=true;
- P=mkSide(pvClean(lvl(picks.map(p=>({...p,moves:[...p.moves]})))),"\u0001");E=mkSide(pvClean(lvl(foeT)),"\u0002");P.bag=[];E.bag=[];
+ P=mkSide(pvClean(lvl(picks.map(p=>({...p,moves:[...p.moves]})))),"\u0001");E=mkSide(pvClean(lvl(foeT)),"\u0002");P.bag=[...PV_BAG];E.bag=[...PV_BAG];
  await pvBegin()}
 async function pvBegin(){
  over=false;busy=true;W={t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;PV.phase="";
@@ -1594,12 +1605,14 @@ function pvChoose(c){ // a move id (string) or a party index (number), from the 
 async function pvTryRun(){if(PV.pc&&PV.ec&&!PV.running&&!over){PV.running=true;PV.phase="run";clearTimeout(PV.wt);const a=PV.pc,b=PV.ec;PV.pc=PV.ec=null;try{await pvTurn(a,b)}finally{PV.running=false}}}
 async function pvTurn(pc,ec){
  busy=true;controls();cur(P).flinch=cur(E).flinch=false;
- const C=new Map([[P,pc],[E,ec]]),S=[P,E],isSw=s=>typeof C.get(s).c=="number";
- for(const s of S){const c=C.get(s);if(!isSw(s)&&c.mega&&!s.megaUsed&&canMega(cur(s)))await megaEvo(s)}
+ const C=new Map([[P,pc],[E,ec]]),S=[P,E],isSw=s=>typeof C.get(s).c=="number",isBag=s=>typeof C.get(s).c=="string"&&C.get(s).c.startsWith("b:");
+ for(const s of S){const c=C.get(s);if(!isSw(s)&&!isBag(s)&&c.mega&&!s.megaUsed&&canMega(cur(s)))await megaEvo(s)}
  const sw=S.filter(isSw);if(sw.length==2&&Math.random()<.5)sw.reverse();
  for(const s of sw){await swap(s,C.get(s).c);await wait(300)}
+ const bg=S.filter(isBag);if(bg.length==2&&Math.random()<.5)bg.reverse();
+ for(const s of bg){pvItem(s,C.get(s).c);await wait(400)}
  const mv=new Map;
- for(const s of S){if(isSw(s))continue;const c=C.get(s);let m=M[pvFix(s,c.c)];
+ for(const s of S){if(isSw(s)||isBag(s))continue;const c=C.get(s);let m=M[pvFix(s,c.c)];
   if(c.z&&!s.megaUsed&&zMoveOf(cur(s),m)){m=zMoveOf(cur(s),m);s.megaUsed=true}
   if(/^choice/.test(cur(s).item))cur(s).lock=c.c;mv.set(s,m)}
  let order=S.filter(s=>mv.has(s));
