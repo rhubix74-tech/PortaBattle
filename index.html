@@ -101,6 +101,30 @@ button.on{background:linear-gradient(#ff7a6e,var(--red));color:#fff;border-color
 /* HP boxes */
 .info{width:232px;max-width:58%;background:linear-gradient(#fff,#e4ecf8);color:var(--ink);border:3px solid var(--navy);border-radius:8px 22px 8px 22px;padding:6px 13px 7px;box-shadow:0 3px 0 #0003,inset 0 -3px 0 #c3d1ea}
 #i2{left:10px;top:10px}#i1{right:10px;bottom:10px}
+/* boss HUD: challenge final boss only */
+#bosshud{position:absolute;left:8px;right:46px;top:8px;z-index:3;margin:0;padding:8px 14px 10px;border-radius:14px;color:#fff;background:linear-gradient(#232d4f,#0c1122);border:3px solid #070b16;box-shadow:0 0 0 2px #b98a1e,0 6px 18px #0007,inset 0 1px 0 #fff2,inset 0 0 30px #0009;overflow:hidden}
+#bosshud::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff0 0 18px,#fff05 18px 20px);pointer-events:none}
+.bh-top{position:relative;display:flex;align-items:center;gap:9px;font:800 15px var(--hd);z-index:1;min-width:0;color:#ffe9a8}
+.bh-tag{flex:0 0 auto;font:800 10px/1.6 Nunito,sans-serif;letter-spacing:.16em;padding:0 8px;border-radius:6px;background:#b98a1e;color:#1a1206}
+#bhname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
+#bhlv{flex:0 0 auto;font:800 13px var(--hd);opacity:.9;white-space:nowrap}
+.bh-meta{position:relative;display:flex;align-items:center;gap:6px;margin-top:3px;z-index:1;font:800 13px Nunito,sans-serif;color:#fff}
+#bhtypes{display:flex;gap:3px;flex:0 1 auto;overflow:hidden}
+#bhhp{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+@media(max-width:560px){#bhname{white-space:normal;line-height:1.05;font-size:15px}.bh-top .t,.bh-meta .t{font-size:9px;padding:0 5px}#bhlv{display:none}}
+.bh-bar{position:relative;height:16px;margin-top:7px;border-radius:9px;overflow:hidden;background:#0a0f1e;border:2px solid #000;z-index:1;box-shadow:inset 0 2px 6px #000a}
+.bh-bar u{position:absolute;inset:0;border-radius:7px;background:#ff6a6a;opacity:.5;transition:width .9s ease .3s}
+.bh-bar i{position:absolute;inset:0;border-radius:7px;background:linear-gradient(#ffe08a 0 38%,#e0952a 38%);transition:width .5s ease}
+.bh-bar i.lo{background:linear-gradient(#ffb0b0 0 38%,#e02f2f 38%)}
+.bh-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#0007 calc(10% - 2px) 10%)}
+#bosshud.low .bh-bar i{animation:bhPulse .9s infinite alternate}
+#bosshud.empty .bh-bar i{width:0!important}
+@keyframes bhPulse{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+@media(prefers-reduced-motion:reduce){.bh-bar i,.bh-bar u{transition:none!important}#bosshud.low .bh-bar i{animation:none}}
+#battle.bossmode #i2{display:none}
+@media(min-width:561px){#battle.bossmode #wx{top:112px!important}}
+@media(max-width:560px){#battle.bossmode #wx{top:110px!important}}
+@media(max-width:520px){#battle.bossmode #wx{top:auto!important;bottom:8px}}
 .info .nm{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:800 17px/1.1 var(--hd)}
 .info .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .info .lv{white-space:nowrap;font:800 15px var(--hd)}.info .lv small{font-size:10px;margin-right:1px;color:var(--red)}
@@ -307,7 +331,7 @@ body.pvp #setup .cuonly,body.pvp #bag{display:none!important}
 </div>
 <div id="chpanel" class="panel hide"></div>
 <div id="battle" class="hide">
- <div id="field"><div id="scene"></div><button id="mute" class="mutebtn" title="Music on/off">🔊</button><div class="plat" id="p1"></div><div class="plat" id="p2"></div><div class="mon" id="m1"></div><div class="mon" id="m2"></div><div class="info" id="i1"></div><div class="info" id="i2"></div><div id="wx" class="t" style="position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;background:#345;display:none"></div></div>
+ <div id="field"><div id="scene"></div><div id="bosshud" class="hide"><div class="bh-top"><span class="bh-tag">BOSS</span><b id="bhname"></b><span id="bhlv"></span></div><div class="bh-meta"><span id="bhtypes"></span><span id="bhhp"></span></div><div class="bh-bar"><u id="bhghost"></u><i id="bhfill" class="hi"></i><div class="bh-ticks"></div></div></div><button id="mute" class="mutebtn" title="Music on/off">🔊</button><div class="plat" id="p1"></div><div class="plat" id="p2"></div><div class="mon" id="m1"></div><div class="mon" id="m2"></div><div class="info" id="i1"></div><div class="info" id="i2"></div><div id="wx" class="t" style="position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:3;background:#345;display:none"></div></div>
  <div class="panel" id="log" style="margin-top:10px"></div>
  <div class="panel"><div class="grid" id="moves"></div><div class="row" id="bagbtns" style="margin-bottom:6px"></div><div id="bagmsg" style="margin-bottom:4px"></div><div class="grid3" id="switches"></div><button id="again" class="hide">New battle</button></div>
 </div>
@@ -470,6 +494,7 @@ function sprite(el,d,side,animated){
 
 /* ---------- setup ---------- */
 let picks=[],P,E,busy=false,over=false;
+let bossFight=false,bossGhostPct=100,bossHealLeft=0,bossTurn=0; // final-boss state: fixed HP pool, capped hits, fading heal budget
 const badge=t=>`<span class="t" style="background:${COL[TYPES.indexOf(t)]}">${t}</span>`;
 const size=()=>+(side=="foe"&&mode!="ch"?$("#fsize"):$("#size")).value,used=()=>picks.reduce((a,p)=>a+cost(p.d),0);
 const cards=new Map;
@@ -800,7 +825,7 @@ async function beginBattle(){
  drawMon(P,1);drawMon(E,2);say(`📍 <i>${setEnv()}</i>`);startMusic(themeFor());if(mode=="ch")say(`<b>${CH.label}</b> wants to battle!`);
  say(`Foe sent out <b>${cur(E).d.n}</b>! Go, <b>${cur(P).d.n}</b>!`);controls();
  await enter(P);await enter(E);applyField();await endCheck();busy=false;controls()}
-$("#go").onclick=()=>{if(mode=="ch")return startChallenge();if(mode=="pvp")return mpOpen();
+$("#go").onclick=()=>{bossFight=false;if(mode=="ch")return startChallenge();if(mode=="pvp")return mpOpen();
  teams[side]=picks;DIFF=dEff(DK,+$("#size").value);
  const cl=t=>{const seen=new Set;return t.map(p=>{const q=fixMoves({...p,moves:[...p.moves]});if(R.flat)q.lv=R.flat;
   if(!R.items||(!R.mega&&(MEGA[q.d.id]?.some(x=>x.item&&x.item==q.item)||ZC[q.item])))q.item="";
@@ -823,7 +848,21 @@ function hudHTML(s,mine){const m=cur(s),pc=Math.max(0,m.hp/m.max*100),bs=Object.
  const SN={slp:"SLP",par:"PAR",brn:"BRN",psn:"PSN",tox:"TOX",frz:"FRZ"},cl=pc>50?"hi":pc>20?"mid":"lo";
  return `<div class="nm"><b>${m.d.n}</b><span class="lv"><small>Lv</small>${m.lv||100}</span></div><div class="hpr"><span class="hpl">HP</span><div class="bar"><i class="${cl}" style="width:${pc}%"></i></div></div>${mine?`<div class="hpn">${Math.ceil(m.hp)}<small> / ${m.max}</small></div>`:""}<div class="sts">${m.st?`<span class="st st-${m.st}">${SN[m.st]}</span>`:""}${m.conf?`<span class="st st-conf">CONF</span>`:""}${bs?`<span class="bst">${bs}</span>`:""}</div><div class="sub">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div><div class="pty">${s.team.map(x=>`<i class="${x.hp>0?(x.st?"sk":"ok"):"ko"}"></i>`).join("")}</div>`}
 function info(s){$("#i"+num(s)).innerHTML=hudHTML(s,s==P);
- const w=$("#wx");w.style.display=W.t?"":"none";w.textContent=W.t?WN[W.t]+(W.n<99?` (${W.n})`:""):"";if(PV&&PV.host)pvEmit({t:"hud",who:s==P?"P":"E",h:hudHTML(s,s!=P),wx:w.style.display?"":w.textContent})}
+ const w=$("#wx");w.style.display=W.t?"":"none";w.textContent=W.t?WN[W.t]+(W.n<99?` (${W.n})`:""):"";if(PV&&PV.host)pvEmit({t:"hud",who:s==P?"P":"E",h:hudHTML(s,s!=P),wx:w.style.display?"":w.textContent});bossHud()}
+// Cinematic boss bar: one fixed HP pool per difficulty, so every species lasts the same fight.
+function bossHud(){
+ const hud=$("#bosshud"),box=$("#battle");
+ if(PV||!bossFight||!E||!hud||!box||box.classList.contains("hide")){hud&&hud.classList.add("hide");box&&box.classList.remove("bossmode");return}
+ hud.classList.remove("hide");box.classList.add("bossmode");
+ const m=cur(E),pc=Math.max(0,Math.min(100,m.hp/m.max*100));
+ $("#bhname").textContent=m.d.n;$("#bhlv").textContent="Lv "+(m.lv||100);
+ $("#bhtypes").innerHTML=m.d.types.map(t=>`<span class="t" style="background:${COL[TYPES.indexOf(t)]}">${t}</span>`).join("");
+ $("#bhhp").textContent=`${Math.ceil(Math.max(0,m.hp)).toLocaleString()} / ${m.max.toLocaleString()} HP`;
+ const fill=$("#bhfill"),ghost=$("#bhghost");
+ fill.style.width=pc+"%";fill.className=pc>20?"":"lo";
+ ghost.style.transition="none";ghost.style.width=bossGhostPct+"%";void ghost.offsetWidth;ghost.style.transition="";ghost.style.width=pc+"%";bossGhostPct=pc;
+ hud.classList.toggle("low",pc>0&&pc<=20);hud.classList.toggle("empty",pc<=0);
+}
 const stage=n=>n>=0?(2+n)/2:2/(2-n),grd=m=>!m.d.types.includes("flying")&&m.ab!="levitate"&&m.item!="airballoon";
 // Fixed-point modifiers like the games: values are n/4096, chained with (a*b+2048)>>12, applied with round-half-down.
 const pr=(v,m)=>Math.floor((Math.floor(v*m)+2047)/4096);
@@ -874,10 +913,11 @@ const pri=(m,mv)=>(mv.pri||0)+(m.ab=="prankster"&&mv.cat=="x"?1:0)+(m.ab=="galew
 function inflict(s,st,loud){const m=cur(s);if(st=="slp"&&(mode=="custom"||mode=="pvp")&&R.sleep&&s.team.some(x=>x!=m&&x.hp>0&&x.st=="slp")){if(loud)say("But it failed! (Sleep Clause)");return}if(m.st||m.hp<=0||IMMUNE[st].some(t=>m.d.types.includes(t))||(AIM[m.ab]||[]).includes(st)||st=="frz"&&WT()=="sun"||m.ab=="leafguard"&&WT()=="sun"){if(loud)say("But it failed!");return}m.st=st;if(st=="slp"){m.slp=1+rnd(3);if(m.ab=="earlybird")m.slp>>=1}m.tox=0;say(`${name(s)} ${WORD[st]}!`);info(s);items(s);
  if(m.ab=="synchronize"&&!NOSYNC&&["brn","par","psn","tox"].includes(st)){const fo=opp(s);if(cur(fo).hp>0){say(`${name(s)}'s Synchronize shared the status!`);inflict(fo,st)}}}
 function hurt(s,v,direct){const m=cur(s);
+ if(direct&&bossFight&&s==P&&DIFF.bossHitCap){const cap=Math.max(1,Math.floor(m.max*DIFF.bossHitCap));if(v>cap)v=cap} // no one-shot bosses: a single hit can't take more than this share of your active Pokémon's HP
  if(direct&&v>=m.hp){if(m.hp==m.max&&(m.item=="focussash"||m.ab=="sturdy")){v=m.hp-1;if(m.item=="focussash"){m.item="";say(`${name(s)} hung on using its Focus Sash!`)}else say(`${name(s)} endured the hit!`)}
   else if(m.item=="focusband"&&Math.random()<.1){v=m.hp-1;say(`${name(s)} hung on using its Focus Band!`)}}
  const r=Math.min(v,m.hp);m.hp-=r;info(s);return r}
-const heal=(s,v)=>{const m=cur(s);if(m.hp<=0)return;m.hp=Math.min(m.max,m.hp+Math.max(1,v|0));info(s)};
+const heal=(s,v)=>{const m=cur(s);if(m.hp<=0)return;if(bossFight&&s==E){if(bossHealLeft<=0)return;v=Math.min(v|0,bossHealLeft);bossHealLeft-=v;if(v<=0)return}m.hp=Math.min(m.max,m.hp+Math.max(1,v|0));info(s)};
 function items(s){const m=cur(s);if(m.hp<=0)return;
  if(m.item=="sitrusberry"&&m.hp<=m.max/2){m.item="";heal(s,m.max/4);say(`${name(s)} ate its Sitrus Berry and restored HP!`)}
  if(m.item=="lumberry"&&(m.st||m.conf)){m.item="";m.st=null;m.conf=0;say(`${name(s)} ate its Lum Berry and was cured!`);info(s)}}
@@ -1058,6 +1098,7 @@ async function endCheck(){if(PV)return pvEndCheck();const alive=s=>s.team.some(m
  else if(cur(P).hp<=0)say("Choose your next Pokémon.")}
 async function turn(choice){if(PV)return pvChoose(choice);
  menu="main";busy=true;controls();
+ if(bossFight&&E){bossTurn++;bossHealLeft=Math.floor(E.team[0].max*.05*Math.max(0,1-(bossTurn-1)/11))} // the boss's per-turn healing shrinks to nothing by turn 12
  let em=aiMove();cur(P).flinch=cur(E).flinch=false;
  if(!E.megaUsed&&em.cat!="x"&&Math.random()<DIFF.zc){const z=zMoveOf(cur(E),em);if(z){em=z;E.megaUsed=true}}
  if(typeof choice=="number"){megaSel=zSel=false;await swap(P,choice);if(cur(P).hp>0){await wait(300);await act(E,P,em)}}
@@ -1166,8 +1207,8 @@ const wpick=(arr,k,f=x=>x)=>{const w=arr.map(x=>Math.exp(k*threat(f(x)))*(.6+Mat
 function foePlan(){
  if(ROUTE[CH.step]=="boss"){ // Legendary / Ultra Beast / Mythical, or a Mega/Primal
   let p;const legs=DEX.filter(d=>(isLeg(d)&&!d.forme||fusion(d))&&bst(d)>=500&&viable(d)),ms=Object.values(MEGA).flat().filter(e=>e.dex.forme!="Ultra");
-  if(ms.length&&(!legs.length||rnd(3)==0)){const e=wpick(ms,1.5,x=>x.dex);p={d:e.dex,moves:autoMoves(e.dex),ab:e.dex.abs[0]||"",item:"leftovers"}}
-  else{const ult=MEGA.necrozmaduskmane?.[0]?.dex;p=newPick(wpick(ult?[...legs,ult]:legs,1.5));if(megaCap(p))p.item="leftovers"}
+  if(ms.length&&(!legs.length||rnd(3)==0)){const e=wpick(ms,1.5,x=>x.dex);p={d:e.dex,moves:autoMoves(e.dex),ab:e.dex.abs[0]||"",item:""}} // bosses hold no item: no Leftovers, no berry, no Focus Sash
+  else{const ult=MEGA.necrozmaduskmane?.[0]?.dex;p=newPick(wpick(ult?[...legs,ult]:legs,1.5));p.item=""}
   return[p]}
  const avg=P.team.reduce((a,m)=>a+bst(m.d),0)/P.team.length,ctr=Math.max(330,avg+DIFF.off+DIFF.grow*CH.fn); // foes track your team's strength: a bit weaker at first, slightly stronger by the end
  let w=45,pool;do{pool=DEX.filter(d=>{const t=bst(d);return!d.forme&&!isLeg(d)&&t>=ctr-w&&t<=ctr+w&&viable(d)});w+=45}while(pool.length<12);const team=[];
@@ -1182,7 +1223,7 @@ function enterStep(){const t=ROUTE[CH.step];CH.sel=null;CH.msg="";
  if(t=="shop"){CH.phase="shop";const must=["potion","superpotion","revive","fullheal"];CH.stock=[...must,...Object.keys(BI).filter(i=>!must.includes(i)).sort(()=>Math.random()-.5).slice(0,5)];CH.off=null;CH.offers=recruits()}
  else{CH.phase="pre";CH.foe=foePlan();CH.label=t=="boss"?"Boss: "+CH.foe[0].d.n:TN[CH.fn]}
  chRender()}
-function startChallenge(n=3){picks.forEach(fixMoves);DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};enterStep()}
+function startChallenge(n=3){bossFight=false;bossGhostPct=100;bossHealLeft=0;bossTurn=0;picks.forEach(fixMoves);DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};enterStep()}
 function prepP(){P.hz={sr:0,sp:0,ts:0};P.scr={reflect:0,lightscreen:0};P.megaUsed=false;
  for(const m of P.team){if(m.mega)unmega(P,true,m);if(m.tr){m.ab=m.tr[0];m.abn=m.tr[1];m.tr=null}if(m.dt0){m.d=m.dt0;m.dt0=null}for(const k in m.b)m.b[k]=0;Object.assign(m,{flinch:false,dh:0,tox:0,conf:0,leech:false,lock:null,prot:false,pc:0,ff:false,pcd:0,lz:false,ss:0,dis:false})}
  P.i=Math.max(0,P.team.findIndex(m=>m.hp>0))}
@@ -1194,7 +1235,7 @@ function chAfter(win){const boss=ROUTE[CH.step]=="boss";CH.sel=null;CH.msg="";
  chRender()}
 const okOut=(id,m)=>{const fx=BI[id][1];return!fx.boost&&!fx.dh&&okTarget(id,m)};
 function chRender(){
- $("#battle").classList.add("hide");const el=$("#chpanel");el.classList.remove("hide");
+ $("#battle").classList.add("hide");$("#battle").classList.remove("bossmode");$("#bosshud").classList.add("hide");const el=$("#chpanel");el.classList.remove("hide");
  const t=ROUTE[CH.step],ph=CH.phase,sel=CH.sel;
  let h=`<div class="row" style="justify-content:space-between"><b>${ph=="end"?"Challenge":t=="boss"?"Final Boss":`Stage ${CH.step+1} / ${ROUTE.length}`}</b><span>₽${CH.money}</span></div>`;
  if(CH.msg)h+=`<div style="margin:6px 0;color:#b45f00;font-weight:800">${CH.msg}</div>`;
@@ -1206,7 +1247,7 @@ function chRender(){
  h+=`<div style="margin:8px 0"><b>Pouch</b> (${P.bag.length}/${BAGMAX}) — tap an item, then a Pokémon</div><div class="row">`+(P.bag.length?P.bag.map((id,i)=>`<button data-a="sel" data-v="${i}" ${sel==i?'style="outline:2px solid #fd5"':""}>${BI[id][0]}</button>`).join(""):"<i>empty</i>")+`</div>`;
  if(ph=="reward")h+=`<p style="margin:10px 0">Victory! You earned ₽${CH.reward}.</p><button data-a="cont">Continue</button>`;
  else if(ph=="shop")h+=`<div style="margin:10px 0"><b>Poké Mart</b></div><div class="grid">`+CH.stock.map(id=>{const p=PRICE[id]??300;return`<button data-a="buy" data-v="${id}" ${CH.money>=p&&P.bag.length<BAGMAX?"":"disabled"}>${BI[id][0]}<small style="display:block">₽${p}</small></button>`}).join("")+`</div><div style="margin:10px 0"><b>Recruit a Pokémon</b> — replaces a team member (new one starts at full HP)</div>`+(CH.off!=null?`<div style="color:#fd5;margin-bottom:6px">Choose which teammate to replace with ${CH.offers[CH.off].p.d.n}:</div><button data-a="canc">Cancel</button>`:`<div class="grid3">`+(CH.offers.length?CH.offers.map((o,i)=>`<button data-a="off" data-v="${i}" ${CH.money>=o.price?"":"disabled"}><b>${o.p.d.n}</b><br>${o.p.d.types.map(badge).join("")}${/^choice/.test(o.p.item)?'<small style="display:block;color:#fd5">⚠ '+ITEMS[o.p.item][0]+'</small>':""}<small style="display:block">BST ${bst(o.p.d)} · ₽${o.price}</small></button>`).join(""):"<i>sold out</i>")+`</div>`)+`<button data-a="leave" style="margin-top:8px">Leave shop</button>`;
- else h+=`<div style="margin:10px 0"><b>${CH.label}</b>${t=="boss"?` — ${DIFF.bossHp[CH.size==6?1:0]}× HP${DIFF.bossStat>1?`, +${Math.round((DIFF.bossStat-1)*100)}% stats`:""}`:""}</div><div>${CH.foe.map(p=>`${p.d.n} ${p.d.types.map(badge).join("")}`).join(" · ")}</div><button data-a="go" style="margin-top:8px">${t=="boss"?"Face the boss!":"Battle!"}</button>`;
+ else h+=`<div style="margin:10px 0"><b>${CH.label}</b>${t=="boss"?` — ${DIFF.bossHP[CH.size==6?1:0].toLocaleString()} HP · every boss has the same HP pool${DIFF.bossStat>1?`, +${Math.round((DIFF.bossStat-1)*100)}% stats`:""} · no held item · each hit capped at ${Math.round(DIFF.bossHitCap*100)}% of a teammate's HP · its healing fades over time`:""}</div><div>${CH.foe.map(p=>`${p.d.n} ${p.d.types.map(badge).join("")}`).join(" · ")}</div><button data-a="go" style="margin-top:8px">${t=="boss"?"Face the boss!":"Battle!"}</button>`;
  el.innerHTML=h}
 const CHA={
  sel:i=>{CH.sel=CH.sel==i?null:+i;CH.off=null;CH.msg="";chRender()},
@@ -1217,8 +1258,8 @@ const CHA={
  tgt:i=>{const out=applyItem(P.bag[CH.sel],P.team[i]);P.bag.splice(CH.sel,1);CH.sel=null;CH.msg=out.join(" ");chRender()},
  buy:id=>{const p=PRICE[id]??300;if(CH.money<p||P.bag.length>=BAGMAX)return;CH.money-=p;P.bag.push(id);CH.msg=`Bought ${BI[id][0]}.`;chRender()},
  leave:()=>{CH.step++;enterStep()},cont:()=>enterStep(),
- go:()=>{const boss=ROUTE[CH.step]=="boss";E=mkSide(CH.foe,boss?"Boss ":"The foe's ");scaleFoe(E);
-  if(boss){E.megaUsed=true;const m=E.team[0];m.max=m.hp=m.max*DIFF.bossHp[CH.size==6?1:0]|0;for(const k of["atk","def","spa","spd","spe"])m[k]=m[k]*DIFF.bossStat|0}
+ go:()=>{const boss=ROUTE[CH.step]=="boss";E=mkSide(CH.foe,boss?"Boss ":"The foe's ");scaleFoe(E);bossFight=boss;bossGhostPct=100;bossHealLeft=0;bossTurn=0;
+  if(boss){E.megaUsed=true;const m=E.team[0];m.max=m.hp=DIFF.bossHP[CH.size==6?1:0];for(const k of["atk","def","spa","spd","spe"])m[k]=m[k]*DIFF.bossStat|0}
   prepP();beginBattle()},
  menu:()=>{CH=null;$("#chpanel").classList.add("hide");$("#home").classList.remove("hide")}};
 // secret: hold P+K+M+N together during a challenge (between battles) to jump straight to the boss
@@ -1230,16 +1271,16 @@ $("#chpanel").onclick=e=>{const b=e.target.closest("button[data-a]");if(b&&!b.di
 // ---------- difficulty ----------
 // off/grow: foe base-stat target = your team avg + off + grow*trainersBeaten.  lean: how hard foes pick types that counter your team.
 // cut(fn,size): how many fewer Pokémon the foe brings.  mis/noise: AI misplays and sloppiness.  zc/megaFoe: foe Z-Move / Mega usage.
-// fstat: foe stat multiplier.  bossHp[3v3,6v6]/bossStat: boss durability.  money/rest/bag: your economy and recovery.
+// fstat: foe stat multiplier.  bossHP[3v3,6v6]: one fixed HP pool per difficulty.  bossHitCap: max share of a teammate's HP one hit may take.  bossStat: boss stat multiplier.  money/rest/bag: your economy and recovery.
 const DIFFS={
  easy:{label:"Easy",desc:"Weaker, less coordinated foes, smaller enemy teams early, generous healing and rewards. Randomly generated Pokémon never hold Choice items.",
-  off:-120,grow:8,lean:0,cut:(f,n)=>f<2?1:0,mis:.3,noise:1.2,zc:.1,megaFoe:.25,swapMis:.5,fstat:.93,noChoice:true,bossHp:[1.2,1.8],bossStat:1,money:1.4,rest:.55,custOff:-40,cfstat:.98,
+  off:-120,grow:8,lean:0,cut:(f,n)=>f<2?1:0,mis:.3,noise:1.2,zc:.1,megaFoe:.25,swapMis:.5,fstat:.93,noChoice:true,bossHP:[750,1100],bossHitCap:.3,bossStat:1,money:1.4,rest:.55,custOff:-40,cfstat:.98,
   bag:["hyperpotion","hyperpotion","hyperpotion","maxrevive","maxrevive","fullheal"],six:{fstat:.88,cfstat:1.03}},
  normal:{label:"Normal",desc:"A fair fight: foes keep pace with your team and punish bad matchups, but you can out-play them.",
-  off:-100,grow:16,lean:.12,cut:()=>0,mis:.15,noise:.8,zc:.4,megaFoe:.8,swapMis:.3,fstat:.87,noChoice:false,bossHp:[1.5,2.2],bossStat:1.03,money:1,rest:.5,custOff:0,cfstat:1.01,
+  off:-100,grow:16,lean:.12,cut:()=>0,mis:.15,noise:.8,zc:.4,megaFoe:.8,swapMis:.3,fstat:.87,noChoice:false,bossHP:[900,1300],bossHitCap:.34,bossStat:1.03,money:1,rest:.5,custOff:0,cfstat:1.01,
   bag:["hyperpotion","hyperpotion","hyperpotion","maxrevive","maxrevive"],six:{fstat:.84,cfstat:1.06}},
  hard:{label:"Hard",desc:"Foes scale quickly, counter-pick your types, play sharply and use Mega/Z-Moves. Recovery and money are tighter.",
-  off:-70,grow:18,lean:.25,cut:()=>0,mis:.06,noise:.5,zc:.7,megaFoe:1,swapMis:.15,fstat:.86,noChoice:false,bossHp:[2,3],bossStat:1.07,money:.9,rest:.4,custOff:30,cfstat:1.03,
+  off:-70,grow:18,lean:.25,cut:()=>0,mis:.06,noise:.5,zc:.7,megaFoe:1,swapMis:.15,fstat:.86,noChoice:false,bossHP:[1100,1550],bossHitCap:.4,bossStat:1.07,money:.9,rest:.4,custOff:30,cfstat:1.03,
   bag:["hyperpotion","hyperpotion","maxrevive"],six:{fstat:.81,cfstat:1.05}}};
 let DK="normal",DIFF=DIFFS.normal;
 const dEff=(k,n)=>({...DIFFS[k],...(n==6?DIFFS[k].six:{})}); // 6v6 runs use the "six" overrides
