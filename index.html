@@ -472,7 +472,7 @@ async function load(){
  try{
   const[dex,moves,learn,items]=await Promise.all([data("pokedex","BattlePokedex"),data("moves","BattleMovedex"),data("learnsets","BattleLearnsets"),data("items","BattleItems").catch(()=>({}))]);
   RAW=dex;RAWM=moves;LEARN=learn;buildItems(dex,items);if(ITEMS.terrainextender)IMPL.add("terrainextender");if(ITEMS.boosterenergy)IMPL.add("boosterenergy");for(const id in moves)addMove(id,moves[id]);
-  DEX=Object.entries(dex).filter(([id,p])=>inCap(p)&&id!="necrozmaultra"&&formeOK(p.forme)).map(([id,p])=>{const b=p.baseStats,fm=p.forme||"";return{id,n:p.name,num:p.num,gen:p.gen>=8?p.gen:/Galar|Hisui/.test(fm)?8:/Paldea/.test(fm)?9:genOf(p.num),fi:(FORMES8.test(fm)||FORMES9.test(fm))&&p.requiredItem?toID(p.requiredItem):"",forme:fm,types:g5t(p),tags:p.tags||[],abs:Object.values(p.abilities||{}),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:!(p.evos||[]).some(e=>inCap(dex[toID(e)])),
+  DEX=Object.entries(dex).filter(([id,p])=>inCap(p)&&id!="necrozmaultra"&&formeOK(p.forme)).map(([id,p])=>{const b=p.baseStats,fm=p.forme||"";return{id,n:p.name,num:p.num,gen:p.gen>=8?p.gen:/Galar|Hisui/.test(fm)?8:/Paldea/.test(fm)?9:genOf(p.num),fi:(FORMES8.test(fm)||FORMES9.test(fm)||fm=="Origin")&&p.requiredItem?toID(p.requiredItem):"",forme:fm,types:g5t(p),tags:p.tags||[],abs:Object.values(p.abilities||{}),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:!(p.evos||[]).some(e=>inCap(dex[toID(e)])),
    sprite:toID(p.baseSpecies||p.name)+(p.forme?"-"+toID(p.forme):"")}}).sort((a,b)=>a.num-b.num);
   for(const d of DEX)if(d.fi){FORCED.add(d.fi);ITEMS[d.fi]=[dex[d.id].requiredItem,"",d.n]}
   for(let g=1;g<=MAX_GEN;g++)$("#gen").add(new Option("Gen "+g,g));
