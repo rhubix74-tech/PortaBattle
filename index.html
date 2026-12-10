@@ -315,7 +315,7 @@ body:not(.pvp) .pvonly{display:none!important}
 
 <h1>PortaBattle</h1>
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
-<div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button><button id="hPvp" class="mv"><b>🌐 Online Duel</b><small>Battle another player: match code or random match.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>Mark</b> <small style="opacity:.75">earned by beating a challenge boss for the first time · equip one for your next challenge run</small><div class="row" style="margin:6px 0 4px"><select id="markSel"></select></div><div id="markDesc" style="opacity:.85;font-size:13px"></div></div></div>
+<div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button><button id="hPvp" class="mv"><b>🌐 Online Duel</b><small>Battle another player: match code or random match.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>Mark</b> <small style="opacity:.75">earned by beating a challenge boss for the first time · equip one for your next challenge run</small><div class="row" style="margin:6px 0 4px"><select id="markSel"></select></div><div id="markDesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>⚙ Settings · Battle music</b> <small style="opacity:.75">pick which theme plays for each kind of battle. Files sit next to index.html (same folder music uses); a missing file falls back to the default. Saved in this browser.</small><div id="thRows"></div><div class="row" style="margin:6px 0"><button id="thPreview" type="button">▶ Preview normal theme</button><span id="thNote" style="opacity:.85;font-size:13px"></span></div></div></div>
 <div id="mp" class="panel hide">
  <div id="mpA"><h2>🌐 Online Duel</h2><p class="mpsub">Battle another trainer over the internet. Your team is locked in; find an opponent with a match code or a random match.</p>
   <div id="mpSrv" class="row"><input id="mpUrl" placeholder="Server URL (https://….workers.dev)"><button id="mpUrlSave">Save</button></div>
@@ -618,6 +618,18 @@ const mkSide=(t,who)=>({team:t.map(make),i:0,who,hz:{sr:0,sp:0,ts:0},scr:{reflec
 // Put the mp3 files in this folder (relative to this html file). "" = same folder as the html, e.g. use "music/" for a subfolder.
 const MUSIC_DIR="";
 const MUSIC={normal:"normalbattle.mp3",mega:"mega.mp3",primal:"primal.mp3",ultra:"ultrabeastboss.mp3",paradox:"paradoxboss.mp3"};
+// Player-chosen battle themes (Settings on the home panel), saved in localStorage as pbBattleThemes.
+// Each pick is "default" | "normal" (special themes only) | a preset id | "custom" (with a filename in <cat>File).
+// Regional TRAINER battle themes (the Settings presets): <region>battle.mp3, next to this html.
+// These are separate from GENERIC_MUSIC below -- generic<region>.mp3 is only the fallback theme for a
+// boss with no true theme of its own, so a trainer preset must never point at a generic file.
+const TRAINER_THEMES=[["kanto","Kanto","kantobattle.mp3"],["johto","Johto","johtobattle.mp3"],["hoenn","Hoenn","hoennbattle.mp3"],["sinnoh","Sinnoh","sinnohbattle.mp3"],["unova","Unova","unovabattle.mp3"],["kalos","Kalos","kalosbattle.mp3"],["alola","Alola","alolabattle.mp3"],["galar","Galar","galarbattle.mp3"],["paldea","Paldea","paldeabattle.mp3"]];
+let themePrefs={};try{themePrefs=JSON.parse(localStorage.getItem("pbBattleThemes")||"{}")||{}}catch(e){themePrefs={}}
+function themeFile(cat){ // the file the Settings pick resolves to for a category (MUSIC key)
+ const def=MUSIC[cat],p=themePrefs[cat]||"default";
+ if(p=="normal"&&cat!="normal")return themeFile("normal");
+ if(p=="custom")return (themePrefs[cat+"File"]||"").trim()||def;
+ const pr=TRAINER_THEMES.find(x=>x[0]==p);return pr?pr[2]:def}
 // Generic legendary theme per region (by the boss's generation). Used when a legendary has no dedicated file, or its dedicated file is missing.
 const GENERIC_MUSIC=[null,"generickanto.mp3","genericjohto.mp3","generichoenn.mp3","genericsinnoh.mp3","genericunova.mp3","generickalos.mp3","genericalola.mp3","genericgalar.mp3","genericpaldea.mp3"]; // index = generation 1-9 (a missing file just falls through to normalbattle.mp3)
 // Boss themes, one file per theme. Legendaries that share a theme in the games share a file (e.g. reshiramzekromboss.mp3).
@@ -644,16 +656,17 @@ function themeFor(){ // which file(s) to try, best first
  const q=[];
  if(mode=="ch"&&CH&&ROUTE[CH.step]=="boss"&&E&&E.team[0]){
   const d=E.team[0].d;
-  if(d.forme=="Primal")q.push(MUSIC.primal,MUSIC.mega); // primal.mp3, else mega.mp3
-  else if(/^(Mega|Mega-X|Mega-Y)$/.test(d.forme||""))q.push(MUSIC.mega);
+  if(d.forme=="Primal")q.push(themeFile("primal"),themeFile("mega")); // primal theme, else mega theme
+  else if(/^(Mega|Mega-X|Mega-Y)$/.test(d.forme||""))q.push(themeFile("mega"));
   else{ // order tried: its own theme -> Ultra Beast theme -> generic region theme -> normalbattle.mp3
    if(BOSS_MUSIC[d.id])q.push(BOSS_MUSIC[d.id]);
    for(let fb=BOSS_FALLBACK[d.id];fb;fb=BOSS_FALLBACK[fb])q.push(BOSS_MUSIC[fb]);
-   if((d.tags||[]).includes("Ultra Beast"))q.push(MUSIC.ultra);
-   if((d.tags||[]).includes("Paradox"))q.push(MUSIC.paradox);
+   if((d.tags||[]).includes("Ultra Beast"))q.push(themeFile("ultra"));
+   if((d.tags||[]).includes("Paradox"))q.push(themeFile("paradox"));
    if(GENERIC_MUSIC[d.gen])q.push(GENERIC_MUSIC[d.gen])}}
- q.push(MUSIC.normal);return q.filter(Boolean)}
-function startMusic(files){
+ const nf=themeFile("normal");q.push(nf);if(nf!=MUSIC.normal)q.push(MUSIC.normal);return q.filter(Boolean)}
+function startMusic(files,preview){
+ if(!preview){previewOn=false;const pb=$("#thPreview");if(pb)pb.textContent="▶ Preview normal theme"}
  fadeId++;bgmWant=true;bgm.volume=VOL;const q=[...files];
  const id=fadeId;
  const next=()=>{const f=q.shift();if(!f){bgm.onerror=null;bgm.pause();return}
@@ -672,6 +685,27 @@ function stopMusic(fade=1400){
 document.addEventListener("pointerdown",()=>{if(bgmWant&&bgm.paused&&bgm.src)bgm.play().catch(()=>{})});
 const muteBtn=$("#mute");muteBtn.textContent=muted?"🔇":"🔊";
 muteBtn.onclick=()=>{muted=!muted;bgm.muted=muted;muteBtn.textContent=muted?"🔇":"🔊";try{localStorage.setItem("bsMuted",muted?"1":"0")}catch(e){}};
+let previewOn=false;
+const THEME_CATS=[["normal","Normal battle","Alola — normalbattle.mp3 (default)"],["mega","Mega Evolution","mega.mp3 (default)"],["primal","Primal","primal.mp3 (default)"],["ultra","Ultra Beast boss","ultrabeastboss.mp3 (default)"],["paradox","Paradox boss","paradoxboss.mp3 (default)"]];
+const thSave=()=>{try{localStorage.setItem("pbBattleThemes",JSON.stringify(themePrefs))}catch(e){}};
+const thNote=()=>{const f=themeFile("normal");$("#thNote").textContent=f==MUSIC.normal?"Normal battles use the Alola theme (normalbattle.mp3).":`Normal battles will try ${f}${f!=MUSIC.normal?`, then ${MUSIC.normal} if that file is missing`:""}.`};
+function thPreviewStart(){const f=themeFile("normal"),q=[f];if(f!=MUSIC.normal)q.push(MUSIC.normal);previewOn=true;$("#thPreview").textContent="⏹ Stop preview";startMusic(q,true)}
+$("#thPreview").onclick=()=>{if(previewOn){previewOn=false;$("#thPreview").textContent="▶ Preview normal theme";stopMusic(0)}else thPreviewStart()};
+{const box=$("#thRows");
+ for(const [cat,label,defLabel] of THEME_CATS){
+  const row=document.createElement("div");row.className="row";row.style.margin="6px 0 4px";
+  row.innerHTML=`<span style="min-width:118px"><b>${label}</b></span>`;
+  const sel=document.createElement("select");sel.id="th_"+cat;sel.title=label+" theme";
+  if(cat!="normal")sel.append(new Option("Use my normal battle theme","normal"));
+  sel.append(new Option(defLabel,"default"));
+  for(const [id,name,file] of TRAINER_THEMES)sel.append(new Option(`${name} trainer — ${file}`,id));
+  sel.append(new Option("Custom file…","custom"));
+  sel.value=themePrefs[cat]&&[...sel.options].some(o=>o.value==themePrefs[cat])?themePrefs[cat]:"default";
+  const inp=document.createElement("input");inp.id="th_"+cat+"File";inp.placeholder="e.g. kantobattle.mp3";inp.value=themePrefs[cat+"File"]||"";inp.style.display=sel.value=="custom"?"":"none";inp.title="Filename next to index.html";
+  const apply=()=>{themePrefs[cat]=sel.value;themePrefs[cat+"File"]=inp.value.trim();inp.style.display=sel.value=="custom"?"":"none";thSave();thNote();if(previewOn&&cat=="normal")thPreviewStart()};
+  sel.onchange=apply;inp.onchange=apply;inp.oninput=()=>{if(cat=="normal"){themePrefs[cat+"File"]=inp.value.trim();thSave();thNote()}};
+  row.append(sel,inp);box.append(row)}
+ thNote()}
 
 /* ---------- battle environments (one is picked at random for every battle) ---------- */
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
