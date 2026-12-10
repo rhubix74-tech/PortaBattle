@@ -33,6 +33,8 @@ button:disabled{opacity:.4;cursor:default}
 #m1.atk{transform:translate(40px,-25px)}#m2.atk{transform:translate(-40px,25px)}
 .mon.hit{animation:hit .4s}@keyframes hit{25%,75%{opacity:0}50%{opacity:1}}
 .mon.ko{opacity:0;transform:translateY(60px)}
+.mon.dyna img{transform:scale(2.7)!important;filter:brightness(1.18) sepia(1) saturate(4) hue-rotate(-42deg) drop-shadow(0 0 14px #ff352acc)}
+#m2.dyna img{transform:scale(2.15)!important}
 .info{position:absolute;width:210px;max-width:52%;background:#fffd;color:#223;border-radius:8px;padding:6px 9px;z-index:2}
 #i2{left:8px;top:8px}#i1{right:8px;bottom:8px}
 .bar{height:8px;background:#bbb;border-radius:4px;margin:3px 0;overflow:hidden}.bar i{display:block;height:100%;transition:width .5s}
@@ -139,7 +141,7 @@ button.on{background:linear-gradient(#ff7a6e,var(--red));color:#fff;border-color
 .hpn{text-align:right;font:800 16px/1 var(--hd)}.hpn small{font-size:12px;opacity:.75}
 .sts{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.sts:empty{display:none}
 .sts .st{font:800 10px/1.5 Nunito,sans-serif;color:#fff;padding:0 7px;border-radius:7px;text-shadow:0 1px 0 #0004;background:#7d8794}
-.st-par{background:#d9a100!important}.st-brn{background:#ee6a24!important}.st-psn,.st-tox{background:#9a49b8!important}.st-frz{background:#43b8d1!important}.st-conf{background:#d9609b!important}
+.st-par{background:#d9a100!important}.st-brn{background:#ee6a24!important}.st-psn,.st-tox{background:#9a49b8!important}.st-frz{background:#43b8d1!important}.st-conf{background:#d9609b!important}.st-dyn{background:#c0272d!important}
 .bst{font:800 11px Nunito,sans-serif;color:#4a5878}
 .info .sub{font-size:10px;font-weight:700;color:#5d6b8a;margin-top:1px}
 .pty{margin-top:3px;display:flex;gap:3px}
@@ -386,7 +388,8 @@ const TB={normal:"Silk Scarf",fire:"Charcoal",water:"Mystic Water",electric:"Mag
 const ITEMS={"":["(no item)"]},TBT={},GEM={},TOI={};
 "Leftovers|Black Sludge|Life Orb|Choice Band|Choice Specs|Choice Scarf|Focus Sash|Focus Band|Sitrus Berry|Lum Berry|Expert Belt|Muscle Band|Wise Glasses|Eviolite|Rocky Helmet|Shell Bell|Flame Orb|Toxic Orb|Air Balloon|Light Clay|Quick Claw|Damp Rock|Heat Rock|Smooth Rock|Icy Rock".split("|").forEach(n=>ITEMS[toID(n)]=[n]);
 for(const t in TB){const i=toID(TB[t]);ITEMS[i]=[TB[t]];TBT[i]=t;TOI[t]=i;const gid=t+"gem";ITEMS[gid]=[t[0].toUpperCase()+t.slice(1)+" Gem"];GEM[gid]=t}
-const IMPL=new Set(Object.keys(ITEMS)),MEGA={},ZC={},ZOI={};let RAWM={};
+const IMPL=new Set(Object.keys(ITEMS)),MEGA={},ZC={},ZOI={};
+ITEMS.wishingstar=["Wishing Star","","Enables Dynamax (HP x2, other stats x1.5, 3 turns). Mega Evolution and Z-Moves are disabled for this team."];IMPL.add("wishingstar"); // Dynamax enabler; one per teamlet RAWM={};
 const AB=new Set("hugepower purepower adaptability technician ironfist reckless sheerforce guts hustle sniper tintedlens moldbreaker compoundeyes skilllink thickfat solidrock filter multiscale sturdy levitate flashfire waterabsorb dryskin voltabsorb lightningrod motordrive sapsipper stormdrain marvelscale wonderguard magicguard poisonheal naturalcure regenerator intimidate static flamebody poisonpoint effectspore roughskin ironbarbs speedboost moxie prankster swiftswim chlorophyll sandrush overcoat drizzle drought sandstream snowwarning serenegrace shedskin icebody raindish clearbody whitesmoke innerfocus limber insomnia vitalspirit waterveil immunity magmaarmor defiant rockhead battlearmor shellarmor owntempo beastboost soulheart moody download trace slowstart truant defeatist aerilate pixilate refrigerate galvanize normalize toughclaws strongjaw megalauncher steelworker sandforce analytic parentalbond blaze overgrow torrent swarm heatproof waterbubble fluffy icescales furcoat solarpower flareboost toxicboost unburden quickfeet slushrush sandveil snowcloak tangledfeet wonderskin noguard unaware simple contrary hypercutter bigpecks competitive magicbounce soundproof bulletproof sweetveil leafguard comatose earlybird synchronize hydration shielddust stench poisontouch liquidooze gooey tanglinghair mummy lingeringaroma aftermath innardsout weakarmor stamina justified rattled watercompaction angerpoint berserk colorchange protean disguise superluck merciless scrappy teravolt turboblaze infiltrator neuroforce prismarmor shadowshield fullmetalbody electricsurge grassysurge mistysurge psychicsurge surgesurfer grasspelt hadronengine seedsower galewings triage shadowtag arenatrap magnetpull cloudnine airlock baddreams darkaura fairyaura aurabreak desolateland primordialsea deltastream orichalcumpulse mimicry protosynthesis quarkdrive intrepidsword dauntlessshield supremeoverlord swordofruin beadsofruin tabletsofruin vesselofruin libero gorillatactics sharpness unseenfist mirrorarmor iceface goodasgold neutralizinggas toxicdebris cudchew transistor dragonsmaw rockypayload punkrock purifyingsalt eartheater armortail queenlymajesty dazzling".split(" "));
 function buildItems(dex,items){ // Mega/Primal formes + the real item list from Showdown
  for(const id in dex){const p=dex[id];if(!(p.num>0&&p.num<=809)||!/^(Mega|Mega-X|Mega-Y|Primal)$/.test(p.forme||""))continue; // Megas stay as in the Gen 7 game (incl. the Legends Z-A ones for older species)
@@ -543,7 +546,7 @@ function teamUI(){
   row.firstChild.onclick=()=>{const k=picks.indexOf(p);if(k>=0)picks.splice(k,1);roster();teamUI()};
   const mk=(opts,val,fn)=>{const s=document.createElement("select");for(const[v,t]of opts)s.add(new Option(t,v));s.value=val;s.onchange=()=>fn(s.value);row.append(s)};
   mk(p.d.abs.map(a=>[a,a+(AB.has(toID(a))?"":" (no effect)")]),p.ab,v=>p.ab=v);mk(NATLIST.map(n=>[n,natTxt(n)]),p.nat,v=>p.nat=v);
-  itemSel(row,p.item,v=>{if(p.d.fi)v=p.d.fi;const old=p.item;p.item=v;if(R.itemClause&&v&&picks.some(q=>q!=p&&q.item==v)){p.item=old;alert("Item Clause: no duplicate held items on a team.")}else if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}teamUI()},i=>(p.d.fi?i==p.d.fi:!FORCED.has(i))&&(mode!="pvp"||itemOK(RL,p.d,i)));{const ev=megaOf(p);if(ev)row.insertAdjacentHTML("beforeend",ev.dex.forme=="Primal"?'<span class="t" style="background:#c33">🔥 Primal Reversion (automatic)</span>':ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
+  itemSel(row,p.item,v=>{if(p.d.fi)v=p.d.fi;const old=p.item;p.item=v;if(R.itemClause&&v&&picks.some(q=>q!=p&&q.item==v)){p.item=old;alert("Item Clause: no duplicate held items on a team.")}else if(megaCap(p)&&picks.some(q=>q!=p&&megaCap(q))){p.item=old;alert("Only one Pokémon per team can hold a usable Mega Stone, Primal Orb, Ultranecrozium Z or Z-Crystal.")}else if(v=="wishingstar"&&picks.some(q=>q!=p&&q.item=="wishingstar")){p.item=old;alert("Only one Pokémon per team can hold a Wishing Star (only one Dynamax per battle).")}teamUI()},i=>(p.d.fi?i==p.d.fi:!FORCED.has(i))&&(mode!="pvp"||itemOK(RL,p.d,i)));{const ev=megaOf(p);if(ev)row.insertAdjacentHTML("beforeend",ev.dex.forme=="Primal"?'<span class="t" style="background:#c33">🔥 Primal Reversion (automatic)</span>':ev.dex.forme=="Ultra"?'<span class="t" style="background:#d82">💥 can Ultra Burst</span>':'<span class="t" style="background:#a4c">✨ can Mega Evolve</span>')}if(zCap(p))row.insertAdjacentHTML("beforeend",p.moves.some(n=>zMoveOf(p,M[n]))?'<span class="t" style="background:#d82">⚡ can use a Z-Move</span>':'<span class="t" style="background:#777">⚡ no matching move for its Z-Crystal</span>');
   const mb=document.createElement("button");mb.textContent=`✏️ Moves (${p.moves.length}/4)`;mb.title="Customize this Pokémon's moves";mb.onclick=()=>openMoves(p);row.append(mb);
   const sm=document.createElement("div");sm.className="mvsum";sm.title="Click to edit moves";sm.onclick=()=>openMoves(p);
   sm.innerHTML=p.moves.map(n=>`<span class="t" style="background:${COL[TYPES.indexOf(M[n].type)]}">${M[n].n}</span>`).join("");row.append(sm);
@@ -891,7 +894,7 @@ function setEnv(fi,seed){let i;if(fi!=null)i=fi;else do i=rnd(ENVS.length);while
  return e.n}
 
 async function beginBattle(){
- over=false;busy=true;W=mode=="custom"&&FLD.wx?{t:FLD.wx,n:Infinity}:{t:null,n:0};TER=mode=="custom"&&FLD.ter?{t:FLD.ter,n:Infinity}:{t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;
+ over=false;busy=true;W=mode=="custom"&&FLD.wx?{t:FLD.wx,n:Infinity}:{t:null,n:0};TER=mode=="custom"&&FLD.ter?{t:FLD.ter,n:Infinity}:{t:null,n:0};menu="main";megaSel=zSel=false;dynaSel=false;bagSel=null;
  $("#log").innerHTML="";for(const x of["#home","#setup","#chpanel","#again"])$(x).classList.add("hide");$("#battle").classList.remove("hide");
  drawMon(P,1);drawMon(E,2);say(`📍 <i>${setEnv()}</i>`);startMusic(themeFor());if(mode=="ch")say(`<b>${CH.label}</b> wants to battle!`);
  say(`Foe sent out <b>${cur(E).d.n}</b>! Go, <b>${cur(P).d.n}</b>!`);controls();
@@ -899,13 +902,14 @@ async function beginBattle(){
 $("#go").onclick=()=>{bossFight=false;if(mode=="ch")return startChallenge();if(mode=="pvp")return mpOpen();
  teams[side]=picks;DIFF=dEff(DK,+$("#size").value);
  const cl=t=>{const seen=new Set;return t.map(p=>{const q=fixMoves({...p,moves:[...p.moves]});if(R.flat)q.lv=R.flat;
-  if(!R.items||(!R.mega&&(MEGA[q.d.id]?.some(x=>x.item&&x.item==q.item)||ZC[q.item])))q.item="";
+  if(!R.items||(!R.mega&&(MEGA[q.d.id]?.some(x=>x.item&&x.item==q.item)||ZC[q.item]||q.item=="wishingstar")))q.item="";
   if(!R.mega)q.moves=q.moves.filter(id=>!MEGA[q.d.id]?.some(x=>x.req==id)); // no Mega: Rayquaza loses Dragon Ascent
   if(R.itemClause&&q.item){if(seen.has(q.item))q.item="";else seen.add(q.item)}return q})};
  const me=cl(teams.me);let foe;
  if(foeManual())foe=cl(teams.foe);
  else{const avg=Math.round(me.reduce((a,p)=>a+p.d.base.reduce((x,y)=>x+y),0)/me.length);foe=cl(randomTeam(Math.min(620,Math.max(360,avg+DIFF.custOff)),+$("#fsize").value))}
- P=mkSide(me,"");P.bag=R.bag?[...bagPick]:[];E=mkSide(foe,"The foe's ");if(!foeManual())scaleFoe(E);beginBattle()};
+ P=mkSide(me,"");P.bag=R.bag?[...bagPick]:[];if(!foeManual()&&foe.length&&Math.random()<DIFF.megaFoe)foe[rnd(foe.length)].item="wishingstar"; // sometimes the foe brings a Wishing Star and can Dynamax
+ E=mkSide(foe,"The foe's ");if(!foeManual())scaleFoe(E);beginBattle()};
 $("#again").onclick=()=>{if(PV){pvLeave();return}stopMusic(0);P=E=null;$("#battle").classList.add("hide");$("#setup").classList.remove("hide");roster()};
 
 /* ---------- battle (Gen 7 rules) ---------- */
@@ -924,10 +928,10 @@ function setTer(t,n){if(TER.t==t)return false;TER={t,n};say(TMSG[t]);info(P);inf
 function endTer(){if(!TER.t)return;say(TEND[TER.t]);TER={t:null,n:0};info(P);info(E);mimicSync();pqSync()}
 const cur=s=>s.team[s.i],num=s=>s==P?1:2,opp=s=>s==P?E:P,sideOf=m=>P.team.includes(m)?P:E,name=s=>s.who+cur(s).d.n;
 const say=t=>{const l=$("#log");l.insertAdjacentHTML("beforeend",`<div>${PV?tok(t,PV.host):t}</div>`);l.scrollTop=l.scrollHeight;if(PV&&PV.host)pvEmit({t:"say",h:t})};
-function drawMon(s,n){const el=$("#m"+n);el.className="mon";sprite(el,cur(s).d,n==1?"back":"front",true);if(cur(s).hp<=0)el.classList.add("ko");info(s);if(PV&&PV.host){const d=cur(s).d;pvEmit({t:"mon",who:s==P?"P":"E",d:{sprite:d.sprite,n:d.n,types:d.types},ko:cur(s).hp<=0})}}
+function drawMon(s,n){const el=$("#m"+n);el.className="mon"+(cur(s).dyna?" dyna":"");sprite(el,cur(s).d,n==1?"back":"front",true);if(cur(s).hp<=0)el.classList.add("ko");info(s);if(PV&&PV.host){const d=cur(s).d;pvEmit({t:"mon",who:s==P?"P":"E",d:{sprite:d.sprite,n:d.n,types:d.types},ko:cur(s).hp<=0,dyna:!!cur(s).dyna})}}
 function hudHTML(s,mine){const m=cur(s),pc=Math.max(0,m.hp/m.max*100),bs=Object.entries(m.b).filter(x=>x[1]).map(([k,v])=>k+(v>0?"+":"")+v).join(" ");
  const SN={slp:"SLP",par:"PAR",brn:"BRN",psn:"PSN",tox:"TOX",frz:"FRZ"},cl=pc>50?"hi":pc>20?"mid":"lo";
- return `<div class="nm"><b>${m.d.n}</b><span class="lv"><small>Lv</small>${m.lv||100}</span></div><div class="hpr"><span class="hpl">HP</span><div class="bar"><i class="${cl}" style="width:${pc}%"></i></div></div>${mine?`<div class="hpn">${Math.ceil(m.hp)}<small> / ${m.max}</small></div>`:""}<div class="sts">${m.st?`<span class="st st-${m.st}">${SN[m.st]}</span>`:""}${m.conf?`<span class="st st-conf">CONF</span>`:""}${bs?`<span class="bst">${bs}</span>`:""}</div><div class="sub">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div><div class="pty">${s.team.map(x=>`<i class="${x.hp>0?(x.st?"sk":"ok"):"ko"}"></i>`).join("")}</div>`}
+ return `<div class="nm"><b>${m.d.n}</b><span class="lv"><small>Lv</small>${m.lv||100}</span></div><div class="hpr"><span class="hpl">HP</span><div class="bar"><i class="${cl}" style="width:${pc}%"></i></div></div>${mine?`<div class="hpn">${Math.ceil(m.hp)}<small> / ${m.max}</small></div>`:""}<div class="sts">${m.st?`<span class="st st-${m.st}">${SN[m.st]}</span>`:""}${m.conf?`<span class="st st-conf">CONF</span>`:""}${m.dyna?`<span class="st st-dyn">DYNAMAX ${m.dyna.t}</span>`:""}${bs?`<span class="bst">${bs}</span>`:""}</div><div class="sub">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div><div class="pty">${s.team.map(x=>`<i class="${x.hp>0?(x.st?"sk":"ok"):"ko"}"></i>`).join("")}</div>`}
 function info(s){$("#i"+num(s)).innerHTML=hudHTML(s,s==P);
  const w=$("#wx"),lab=[W.t&&WN[W.t]+(W.n<99?` (${W.n})`:""),TER.t&&TERN[TER.t]+(TER.n<99?` (${TER.n})`:"")].filter(Boolean).join(" · ");w.style.display=lab?"":"none";w.textContent=lab;if(PV&&PV.host)pvEmit({t:"hud",who:s==P?"P":"E",h:hudHTML(s,s!=P),wx:w.style.display?"":w.textContent});bossHud()}
 // Cinematic boss bar: one fixed HP pool per difficulty, so every species lasts the same fight.
@@ -1170,7 +1174,7 @@ async function act(s,t,mv){
  if(mv.self&&(!sf||mv.sch==null)&&roll(mv.sch))change(s,mv.self);
  items(s);await faintCheck(t);await faintCheck(s);await wait(300);
 }
-async function swap(s,i){const o=cur(s);if(o.mega)unmega(s,true);
+async function swap(s,i){const o=cur(s);if(o.mega)unmega(s,true);if(o.dyna)undyna(s,true,o);
  if(o.ng){o.ab=o.ng[0];o.abn=o.ng[1];o.ng=null}
  if(o.tr){o.ab=o.tr[0];o.abn=o.tr[1];o.tr=null}if(o.dt0){o.d=o.dt0;o.dt0=null} // Trace / Mummy / Protean / Color Change wear off
  if(o.hp>0){if(o.ab=="naturalcure")o.st=null;if(o.ab=="regenerator")o.hp=Math.min(o.max,o.hp+(o.max/3|0))}
@@ -1220,7 +1224,7 @@ async function eot(){
   await faintCheck(s);await wait(150)}
  for(const s of[P,E]){for(const k in s.scr)if(s.scr[k]>0&&!--s.scr[k])say(`${k=="reflect"?"Reflect":"Light Screen"} wore off.`);cur(s).prot=false}
  for(const s of[P,E])for(const m of s.team)if(m.pcd>0)m.pcd--; // Primal cooldown ticks down every turn
- for(const s of[P,E]){const m=cur(s);if(m.mega&&m.hp>0&&--m.mega.t<=0)unmega(s)}
+ for(const s of[P,E]){const m=cur(s);if(m.mega&&m.hp>0&&--m.mega.t<=0)unmega(s);if(m.dyna&&m.hp>0&&--m.dyna.t<=0)undyna(s)}
  for(const s of[P,E]){const m=cur(s);if(m.hp>0&&!m.mega&&!(m.pcd>0)&&isPrimal(m))await megaEvo(s)} // cooldown over: reverts again
  if(W.t&&W.n<99&&!--W.n){say(`${WN[W.t]} faded.`);W.t=null;info(P);info(E);pqSync()}
  if(TER.t&&TER.n<99&&!--TER.n)endTer();
@@ -1229,13 +1233,28 @@ async function endCheck(){if(PV)return pvEndCheck();const alive=s=>s.team.some(m
  while(!over&&cur(E).hp<=0&&alive(E)&&alive(P))await swap(E,best(E,cur(P)));
  if(!alive(P)||!alive(E)){over=true;say(`<b>${alive(P)?"You win!":alive(E)?"You lost!":"It's a draw!"}</b>`);onOver(alive(P))}
  else if(cur(P).hp<=0)say("Choose your next Pokémon.")}
+async function dynamax(s){ // Dynamax: HP x2, other stats x1.5 (weaker than a Mega transform), for 3 turns
+ const m=cur(s);if(!canDyna(m)||s.dynaUsed)return;s.dynaUsed=true;
+ const K=["atk","def","spa","spd","spe"];m.dyna={t:3,omax:m.max,ost:K.map(k=>m[k])};
+ if(m.max>1){m.max*=2;m.hp+=m.dyna.omax}
+ for(const k of K)m[k]=Math.floor(m[k]*1.5);
+ say(`<b>${name(s)} Dynamaxed!</b> It grows huge, glowing red!`);
+ $("#m"+num(s)).classList.add("dyna");drawMon(s,num(s));info(s,P);await wait(700)}
+function undyna(s,q=false,m=cur(s)){if(!m.dyna)return;const o=m.dyna;m.dyna=null;
+ if(m.hp>0&&o.omax>1)m.hp=Math.max(1,Math.min(o.omax,m.hp-o.omax));m.max=o.omax;
+ ["atk","def","spa","spd","spe"].forEach((k,i)=>m[k]=o.ost[i]);
+ if(!q)say(`${name(s)} returned to normal size.`);
+ if(s&&s.team&&s.team[s.i]==m){const el=$("#m"+num(s));if(el)el.classList.remove("dyna");info(s,P)}drawMon(s,num(s))}
+async function dynamaxPhase(){
+ if(dynaSel&&!P.dynaUsed&&canDyna(cur(P)))await dynamax(P);dynaSel=false;
+ if(!bossFight&&!E.dynaUsed&&canDyna(cur(E))){if(E.dg==null)E.dg=Math.random()<DIFF.megaFoe;if(E.dg)await dynamax(E)}}
 async function turn(choice){if(PV)return pvChoose(choice);
  menu="main";busy=true;controls();
  if(bossFight&&E){bossTurn++;bossHealLeft=Math.floor(E.team[0].max*.05*Math.max(0,1-(bossTurn-1)/11))} // the boss's per-turn healing shrinks to nothing by turn 12
  let em=aiMove();cur(P).flinch=cur(E).flinch=false;
- if(!E.megaUsed&&em.cat!="x"&&Math.random()<DIFF.zc){const z=zMoveOf(cur(E),em);if(z){em=z;E.megaUsed=true}}
- if(typeof choice=="number"){megaSel=zSel=false;await swap(P,choice);if(cur(P).hp>0){await wait(300);await act(E,P,em)}}
- else{await megaPhase();let pm=M[choice];if(zSel&&!P.megaUsed&&zMoveOf(cur(P),pm)){pm=zMoveOf(cur(P),pm);P.megaUsed=true}zSel=false;if(lockd(cur(P)))cur(P).lock=choice;
+ if(!E.megaUsed&&!sideDyn(E)&&em.cat!="x"&&Math.random()<DIFF.zc){const z=zMoveOf(cur(E),em);if(z){em=z;E.megaUsed=true}}
+ if(typeof choice=="number"){megaSel=zSel=false;dynaSel=false;await swap(P,choice);if(cur(P).hp>0){await wait(300);await act(E,P,em)}}
+ else{await megaPhase();await dynamaxPhase();let pm=M[choice];if(zSel&&!P.megaUsed&&!sideDyn(P)&&zMoveOf(cur(P),pm)){pm=zMoveOf(cur(P),pm);P.megaUsed=true}zSel=false;if(lockd(cur(P)))cur(P).lock=choice;
   const sp=(s,mv)=>{const m=cur(s);return[pri(m,mv),m.item=="quickclaw"&&Math.random()<.2?1:0,stat(m,"spe")]},a=sp(P,pm),b=sp(E,em);
   const d=(a[0]-b[0])||(a[1]-b[1])||(a[2]-b[2])||Math.random()-.5;
   const order=d>0?[[P,E,pm],[E,P,em]]:[[E,P,em],[P,E,pm]];const start=[cur(P),cur(E)];
@@ -1244,8 +1263,10 @@ async function turn(choice){if(PV)return pvChoose(choice);
  busy=false;controls();
 }
 // Mega Evolution / Primal Reversion: temporary, lasts 2 turns, once per side, needs the matching stone/orb
-let megaSel=false,zSel=false;
-const canMega=m=>m.hp>0&&!m.mega&&!!megaOf(m)&&!isPrimal(m);
+let megaSel=false,zSel=false,dynaSel=false;
+const sideDyn=s=>!!s&&Array.isArray(s.team)&&s.team.some(m=>m.item=="wishingstar"); // a Wishing Star anywhere on the team enables Dynamax and disables Mega/Z for that side
+const canDyna=m=>m.hp>0&&m.item=="wishingstar"&&!m.dyna&&!m.mega;
+const canMega=m=>m.hp>0&&!sideDyn(sideOf(m))&&!m.mega&&!!megaOf(m)&&!isPrimal(m);
 async function megaEvo(s){const m=cur(s),e=megaOf(m),prim=e?.dex.forme=="Primal";if(!e||(s.megaUsed&&!prim)||m.mega||(prim&&m.pcd>0))return;
  if(!prim)s.megaUsed=true;const K=["atk","def","spa","spd","spe"];m.mega={t:2,d:m.d,ab:m.ab,abn:m.abn,pr:prim,st:K.map(k=>m[k])};
  const dm=e.dex,st=calc(dm,m.nat,m.ev,m.iv,m.lv);K.forEach((k,i)=>m[k]=st[i+1]);if(s===P&&mode=="ch")markApply(m,false);m.d=dm;m.abn=dm.abs[0]||m.abn;m.ab=toID(m.abn);
@@ -1275,7 +1296,7 @@ const okTarget=(id,m,sd)=>{const fx=BI[id][1],c=fx.cure,on=m==cur(sd||P);if(fx.r
  if(fx.boost)return on&&m.b[fx.boost[0]]<6;if(fx.dh)return on&&!m.dh;
  const has=c==1?(m.st||m.conf):c=="conf"?m.conf:c?(m.st==c||c=="psn"&&m.st=="tox"):false;return !!(((fx.hp||fx.pct)&&m.hp<m.max)||has)};
 function applyItem(id,m){const fx=BI[id][1],c=fx.cure,o=[];
- if(fx.rev){unmega(P,true,m);m.hp=Math.max(1,m.max*fx.rev|0);m.dead=false;o.push(`${m.d.n} was revived!`)}
+ if(fx.rev){unmega(P,true,m);if(m.dyna)undyna(P,true,m);m.hp=Math.max(1,m.max*fx.rev|0);m.dead=false;o.push(`${m.d.n} was revived!`)}
  else{
   if(fx.hp||fx.pct){const before=m.hp;m.hp=Math.min(m.max,m.hp+(fx.pct?m.max*fx.pct|0:fx.hp));o.push(`${m.d.n} regained ${m.hp-before} HP.`)}
   if(c&&m.st&&(c==1||c==m.st||c=="psn"&&m.st=="tox")){m.st=null;o.push(`${m.d.n} was cured of its status.`)}
@@ -1284,7 +1305,7 @@ function applyItem(id,m){const fx=BI[id][1],c=fx.cure,o=[];
   if(fx.dh){m.dh=2;o.push(`${m.d.n} is getting pumped!`)}}
  return o}
 async function useBag(bi,ti){
- menu="main";bagSel=null;megaSel=zSel=false;busy=true;controls();const id=P.bag.splice(bi,1)[0],m=P.team[ti];
+ menu="main";bagSel=null;megaSel=zSel=false;dynaSel=false;busy=true;controls();const id=P.bag.splice(bi,1)[0],m=P.team[ti];
  say(`You used <b>${BI[id][0]}</b> on <b>${m.d.n}</b>!`);applyItem(id,m).forEach(x=>say(x));
  if(m==cur(P))info(P);
  await wait(500);cur(P).flinch=cur(E).flinch=false;
@@ -1301,11 +1322,12 @@ function controls(){
   btn(mv,"Fight",to("fight"),off,"cmd cf");btn(mv,`Bag<small>${(P.bag||[]).length} items</small>`,to("pouch"),off||!(P.bag||[]).length,"cmd cb");
   btn(mv,"Pokémon",to("mon"),off,"cmd cp");btn(mv,"Run<small>forfeit</small>",to("quit"),off,"cmd cr")}
  else if(menu=="fight"){
-  const zOn=zSel&&!forced&&!P.megaUsed;
+  const zOn=zSel&&!forced&&!P.megaUsed&&!sideDyn(P);
   me.moves.forEach(n=>{const zz=zOn?zMoveOf(me,M[n]):null,m=zz||M[n],e=m.cat!="x"?(m.type=="ground"&&!grd(cur(E))?0:cur(E).ab=="wonderguard"&&eff2(m.type,cur(E).d.types)<=1?0:eff2(m.type,cur(E).d.types)):1,lab=e==0?["No effect","no"]:e>=4?["Super effective ×4","se"]:e>1?["Super effective ×2","se"]:e<=.25?["Not very effective ×¼","nve"]:e<1?["Not very effective ×½","nve"]:["Neutral","n"];
    const b=btn(mv,`<span class="mh"><b class="mn">${zz?"⚡ ":""}${m.n}</b><span class="ty">${m.type}</span></span><span class="mi"><span>${m.cat=="p"?"Physical":m.cat=="s"?"Special":"Status"}</span><span>Pow ${m.pow||"—"}</span><span>Acc ${m.acc?m.acc+"%":"—"}</span></span>${m.cat=="x"?"":`<span class="ef ef-${lab[1]}">${lab[0]}</span>`}`,()=>turn(n),off||forced||!!(me.lock&&me.lock!=n)||(zOn&&!zz),"mv mvb");b.style.setProperty("--c",COL[TYPES.indexOf(m.type)])});
-  if(!forced&&!P.megaUsed&&canMega(me)){const ult=megaOf(me).dex.forme=="Ultra";btn(mv,(ult?"💥 Ultra Burst":"✨ Mega Evolve")+(megaSel?" ✔":"")+"<small>2 turns, once per battle</small>",()=>{megaSel=!megaSel;controls()},off,"mv mvb sp")}
-  if(!forced&&!P.megaUsed&&!me.mega&&me.hp>0&&me.moves.some(n=>zMoveOf(me,M[n])))btn(mv,"⚡ Z-Move"+(zSel?" ✔ pick a move":"")+"<small>one move, once per battle</small>",()=>{zSel=!zSel;controls()},off,"mv mvb sp z");
+  if(!forced&&!P.megaUsed&&!sideDyn(P)&&canMega(me)){const ult=megaOf(me).dex.forme=="Ultra";btn(mv,(ult?"💥 Ultra Burst":"✨ Mega Evolve")+(megaSel?" ✔":"")+"<small>2 turns, once per battle</small>",()=>{megaSel=!megaSel;zSel=false;dynaSel=false;controls()},off,"mv mvb sp")}
+  if(!forced&&!P.dynaUsed&&canDyna(me))btn(mv,"🔴 Dynamax"+(dynaSel?" ✔":"")+"<small>Wishing Star · HP ×2, 3 turns</small>",()=>{dynaSel=!dynaSel;megaSel=false;zSel=false;controls()},off,"mv mvb sp")
+  if(!forced&&!P.megaUsed&&!sideDyn(P)&&!me.mega&&me.hp>0&&me.moves.some(n=>zMoveOf(me,M[n])))btn(mv,"⚡ Z-Move"+(zSel?" ✔ pick a move":"")+"<small>one move, once per battle</small>",()=>{zSel=!zSel;megaSel=false;dynaSel=false;controls()},off,"mv mvb sp z");
   back(sw)}
  else if(menu=="pouch"){
   if(bagSel==null){$("#bagmsg").textContent="Pouch — choose an item:";P.bag.forEach((id,i)=>btn(sw,BI[id][0],()=>{bagSel=i;controls()},off,"item"));back(sw)}
@@ -1395,8 +1417,8 @@ function enterStep(){const t=ROUTE[CH.step];CH.sel=null;CH.msg="";
 function startChallenge(n=3){bossFight=false;bossGhostPct=100;bossHealLeft=0;bossTurn=0;picks.forEach(fixMoves);DIFF=dEff(DK,n);P=mkSide(picks,"");P.bag=[...DIFF.bag,...Array.from({length:BAGMAX-DIFF.bag.length},()=>BAGKEYS[rnd(BAGKEYS.length)])];CH={step:0,fn:0,size:n,money:Math.round((n==6?1500:1000)*DIFF.money)};
  const mk=MARKS[MARKEQ];CH.mark=mk?{id:MARKEQ,n:mk.n,f:markFxOf(mk.b)}:null;if(CH.mark)for(const m of P.team)markApply(m,true);
  enterStep()}
-function prepP(){P.hz={sr:0,sp:0,ts:0};P.scr={reflect:0,lightscreen:0};P.megaUsed=false;
- for(const m of P.team){if(m.mega)unmega(P,true,m);if(m.tr){m.ab=m.tr[0];m.abn=m.tr[1];m.tr=null}if(m.dt0){m.d=m.dt0;m.dt0=null}for(const k in m.b)m.b[k]=0;Object.assign(m,{flinch:false,dh:0,tox:0,conf:0,leech:false,lock:null,prot:false,pc:0,ff:false,pcd:0,lz:false,ss:0,dis:false,ice:false,ao:false,pq:null,cud:null,pdone:false});if(m.ng){m.ab=m.ng[0];m.abn=m.ng[1];m.ng=null}}
+function prepP(){P.hz={sr:0,sp:0,ts:0};P.scr={reflect:0,lightscreen:0};P.megaUsed=false;P.dynaUsed=false;
+ for(const m of P.team){if(m.mega)unmega(P,true,m);if(m.dyna)undyna(P,true,m);if(m.tr){m.ab=m.tr[0];m.abn=m.tr[1];m.tr=null}if(m.dt0){m.d=m.dt0;m.dt0=null}for(const k in m.b)m.b[k]=0;Object.assign(m,{flinch:false,dh:0,tox:0,conf:0,leech:false,lock:null,prot:false,pc:0,ff:false,pcd:0,lz:false,ss:0,dis:false,ice:false,ao:false,pq:null,cud:null,pdone:false});if(m.ng){m.ab=m.ng[0];m.abn=m.ng[1];m.ng=null}}
  P.i=Math.max(0,P.team.findIndex(m=>m.hp>0))}
 function onOver(win){stopMusic();if(mode!="ch"){$("#again").classList.remove("hide");return}setTimeout(()=>chAfter(win),900)}
 function chAfter(win){const boss=ROUTE[CH.step]=="boss";CH.sel=null;CH.msg="";
@@ -1534,7 +1556,7 @@ function ruleParse(k){const r={b:0,ns:0,ng:0,ni:0,t1:0,tm:0,e:"",g:0,u:0,v:0};
  return r}
 const ruleKey=r=>[r.b&&"b"+r.b,r.ns&&"ns",r.ng&&"ng",r.ni&&"ni",r.t1&&"t1",r.tm&&"tm",r.e&&"e"+r.e,r.g&&"g"+r.g,r.u&&"u"+r.u,r.v&&"v"+r.v].filter(Boolean).join(".");
 const EVL={f:"Fully evolved only",n:"Not fully evolved only",s:"Single-stage (no evolutions) only",u:"One Pokémon per evolutionary line",l:"Whole team from one evolutionary line"};
-function ruleText(r){const a=[];if(r.b)a.push("Base stat total ≤ "+r.b);if(r.ns)a.push("No special Pokémon (legendary / mythical / Ultra Beast)");if(r.ng)a.push("No gimmicks (Mega / Z-Moves / Primal / Ultra Burst)");if(r.ni)a.push("No held items");
+function ruleText(r){const a=[];if(r.b)a.push("Base stat total ≤ "+r.b);if(r.ns)a.push("No special Pokémon (legendary / mythical / Ultra Beast)");if(r.ng)a.push("No gimmicks (Mega / Z-Moves / Dynamax / Primal / Ultra Burst)");if(r.ni)a.push("No held items");
  if(r.t1)a.push("Single-type Pokémon only");if(r.tm)a.push("Team shares a type");if(r.e)a.push(EVL[r.e]);if(r.g)a.push("Gen "+r.g+" Pokémon only");if(r.u)a.push("Gen 1–"+r.u+" Pokémon only");if(r.v)a.push("Flat level "+r.v);
  return a.length?a.join(" · "):"No restrictions"}
 let RL=ruleParse((()=>{try{return localStorage.getItem("pb_rules")||""}catch(e){return""}})()),RNOTE="";
@@ -1546,7 +1568,7 @@ function famRoot(d){if(FAMC.has(d.id))return FAMC.get(d.id);let p=baseOf(d),n=0;
 const evosOf=d=>{const p=RAW[d.id],b=baseOf(d);return((p.evos&&p.evos.length?p.evos:b&&b.evos)||[]).filter(n=>{const q=RAW[toID(n)];return inCap(q)})};
 const hasPre=d=>!!(RAW[d.id].prevo||(baseOf(d)||{}).prevo);
 const isSpecial=d=>{const b=baseOf(d);return isLeg(d)||((b&&b.tags)||[]).some(t=>/Legendary|Mythical|Ultra Beast|Paradox/.test(t))};
-let GIMS=null;const gimItem=i=>{if(!GIMS){GIMS=new Set(["ultranecroziumz",...Object.values(MEGA).flat().map(e=>e.item),...Object.keys(ZC)])}return GIMS.has(i)};
+let GIMS=null;const gimItem=i=>{if(!GIMS){GIMS=new Set(["wishingstar","ultranecroziumz",...Object.values(MEGA).flat().map(e=>e.item),...Object.keys(ZC)])}return GIMS.has(i)};
 function spProb(r,d){const t=bst(d);
  if(r.b&&t>r.b)return`base stat total ${t} is over ${r.b}`;
  if(r.ns&&isSpecial(d))return"special Pokémon are banned";
@@ -1571,6 +1593,7 @@ function rTeamCheck(r,t,lv){const out=[];
  if(r.e=="u"&&fam.size<t.length)out.push("only one Pokémon per evolutionary line");
  if(r.e=="l"&&fam.size>1)out.push("the whole team must be from one evolutionary line");
  if(t.filter(p=>megaCap(p)).length>1)out.push("only one Mega / Z-Crystal holder");
+ if(t.filter(p=>p.item=="wishingstar").length>1)out.push("only one Pokémon can hold a Wishing Star");
  return out}
 // Make the builder's team legal under the current rules (removes what cannot stay, fixes items and levels).
 function rulesFix(p){if(!itemOK(RL,p.d,p.item))p.item="";if(RL.v)p.lv=RL.v;return p}
@@ -1756,32 +1779,33 @@ async function pvStartHost(txt){
  P=mkSide(pvClean(lvl(picks.map(p=>({...p,moves:[...p.moves]})))),"\u0001");E=mkSide(pvClean(lvl(foeT)),"\u0002");P.bag=[...PV_BAG];E.bag=[...PV_BAG];
  await pvBegin()}
 async function pvBegin(){
- over=false;busy=true;W={t:null,n:0};TER={t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;PV.phase="";
+ over=false;busy=true;W={t:null,n:0};TER={t:null,n:0};menu="main";megaSel=zSel=false;dynaSel=false;bagSel=null;PV.phase="";
  $("#log").innerHTML="";for(const x of["#home","#setup","#chpanel","#again","#mp"])$(x).classList.add("hide");$("#battle").classList.remove("hide");
  pvSend({t:"start"});pvWatch(true);
  drawMon(P,1);drawMon(E,2);say(`📍 <i>${setEnv()}</i>`);startMusic(themeFor());
  say(`\u0004, <b>${cur(E).d.n}</b>!`);say(`\u0003, <b>${cur(P).d.n}</b>!`);controls();
  await enter(P);await enter(E);await pvEndCheck();if(!over)pvAsk()}
-function pvAsk(){PV.pc=PV.ec=null;PV.phase="move";busy=false;menu="main";megaSel=zSel=false;pvSend({t:"state",s:pvSnap(),ask:"move"});controls()}
+function pvAsk(){PV.pc=PV.ec=null;PV.phase="move";busy=false;menu="main";megaSel=zSel=false;dynaSel=false;pvSend({t:"state",s:pvSnap(),ask:"move"});controls()}
 function pvWaitNote(){const b=$("#bagmsg");b.textContent="Waiting for the opponent…";clearTimeout(PV.wt);
  PV.wt=setTimeout(()=>{if(over||!PV)return;const x=document.createElement("button");x.className="back";x.textContent="Opponent not responding — end match";x.onclick=()=>{if(PV.host){say("<b>The opponent stopped responding.</b>");pvFinish("P")}else pvGuestOver("E",true)};$("#bagbtns").append(x)},60000)}
 function pvChoose(c){ // a move id (string) or a party index (number), from the UI
  if(over)return;
- if(PV.host){if(PV.pc||PV.phase!="move")return;PV.pc={c,mega:megaSel,z:zSel}}
- else pvSend({k:"choice",c,mega:megaSel,z:zSel});
- megaSel=zSel=false;busy=true;menu="main";controls();pvWaitNote();if(PV.host)pvTryRun()}
+ if(PV.host){if(PV.pc||PV.phase!="move")return;PV.pc={c,mega:megaSel,z:zSel,dyna:dynaSel}}
+ else pvSend({k:"choice",c,mega:megaSel,z:zSel,dyna:dynaSel});
+ megaSel=zSel=false;dynaSel=false;busy=true;menu="main";controls();pvWaitNote();if(PV.host)pvTryRun()}
 async function pvTryRun(){if(PV.pc&&PV.ec&&!PV.running&&!over){PV.running=true;PV.phase="run";clearTimeout(PV.wt);const a=PV.pc,b=PV.ec;PV.pc=PV.ec=null;try{await pvTurn(a,b)}finally{PV.running=false}}}
 async function pvTurn(pc,ec){
  busy=true;controls();cur(P).flinch=cur(E).flinch=false;
  const C=new Map([[P,pc],[E,ec]]),S=[P,E],isSw=s=>typeof C.get(s).c=="number",isBag=s=>typeof C.get(s).c=="string"&&C.get(s).c.startsWith("b:");
  for(const s of S){const c=C.get(s);if(!isSw(s)&&!isBag(s)&&c.mega&&!s.megaUsed&&canMega(cur(s)))await megaEvo(s)}
+ for(const s of S){const c=C.get(s);if(!isSw(s)&&!isBag(s)&&c.dyna&&!s.dynaUsed&&canDyna(cur(s)))await dynamax(s)}
  const sw=S.filter(isSw);if(sw.length==2&&Math.random()<.5)sw.reverse();
  for(const s of sw){await swap(s,C.get(s).c);await wait(300)}
  const bg=S.filter(isBag);if(bg.length==2&&Math.random()<.5)bg.reverse();
  for(const s of bg){pvItem(s,C.get(s).c);await wait(400)}
  const mv=new Map;
  for(const s of S){if(isSw(s)||isBag(s))continue;const c=C.get(s);let m=M[pvFix(s,c.c)];
-  if(c.z&&!s.megaUsed&&zMoveOf(cur(s),m)){m=zMoveOf(cur(s),m);s.megaUsed=true}
+  if(c.z&&!s.megaUsed&&!sideDyn(s)&&zMoveOf(cur(s),m)){m=zMoveOf(cur(s),m);s.megaUsed=true}
   if(lockd(cur(s)))cur(s).lock=c.c;mv.set(s,m)}
  let order=S.filter(s=>mv.has(s));
  if(order.length==2){const sp=s=>{const m=cur(s),x=mv.get(s);return[pri(m,x),m.item=="quickclaw"&&Math.random()<.2?1:0,stat(m,"spe")]},a=sp(P),b=sp(E),d=(a[0]-b[0])||(a[1]-b[1])||(a[2]-b[2])||Math.random()-.5;order=d>0?[P,E]:[E,P]}
@@ -1834,7 +1858,7 @@ function pvOnGuest(d){if(PV.dead)return;
 function pvApplyState(m){
  if(PV.dead)return;const s=JSON.parse(m.s);
  if(!PV.vfy){PV.vfy=true;const why=pvVerify(s);if(why){PV.dead=true;pvEnd("Match cancelled: "+why+".");pvReport(-1);return}}
- P=s.e;E=s.p;P.who="";E.who="The foe's ";W={t:s.W.t,n:s.W.n<0?Infinity:s.W.n};TER=s.T?{t:s.T.t,n:s.T.n<0?Infinity:s.T.n}:{t:null,n:0};over=!!s.over;megaSel=zSel=false;bagSel=null;menu="main";
+ P=s.e;E=s.p;P.who="";E.who="The foe's ";W={t:s.W.t,n:s.W.n<0?Infinity:s.W.n};TER=s.T?{t:s.T.t,n:s.T.n<0?Infinity:s.T.n}:{t:null,n:0};over=!!s.over;megaSel=zSel=false;dynaSel=false;bagSel=null;menu="main";
  busy=!(m.ask=="move"||m.ask=="switch");controls();if(m.ask=="wait")pvWaitNote()}
 function pvGuestOver(w,local,msg){
  if(over&&!local)return;if(local&&over)return;
