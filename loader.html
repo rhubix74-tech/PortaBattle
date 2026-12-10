@@ -5,47 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PortaBattle</title>
 <style>
- html,body{height:100%;margin:0;background:#12151c;color:#dfe6f0;font:16px system-ui,sans-serif}
- body{display:grid;place-items:center;text-align:center}
- #msg small{display:block;opacity:.6;margin-top:6px}
- a{color:#8cf}
+ html,body{height:100%;margin:0;background:#2a76c8;color:#fff;font:700 16px system-ui,sans-serif}
+ body{display:grid;place-items:center;text-align:center;background:linear-gradient(165deg,#2a76c8,#4aa3ea 55%,#86cbf6)}
+ #msg small{display:block;opacity:.8;margin-top:6px;font-weight:600}
+ a{color:#fff}
 </style>
 </head>
 <body>
 <div id="msg">Loading PortaBattle…<small id="src"></small></div>
 <script>
-/* PortaBattle loader: pulls the game from jsDelivr (GitHub mirror) so this one small file can live anywhere.
-   jsDelivr serves .html as text/plain, so we can't just link to it: we fetch the text, point a <base> at the CDN
-   folder (so ./datamon, ./sprites and the .mp3 files resolve there) and write the page in. */
+/* PortaBattle loader v2.
+   Why the old one served stale pages: "@main" is a moving branch name, and jsDelivr caches the branch->commit
+   lookup for hours, so even after a purge some mirrors keep answering with the old commit.
+   Fix: ask GitHub for the newest commit hash, then load the game from a URL pinned to that hash.
+   A hash URL is immutable, so it can never be stale. Fallbacks are used only if that lookup fails. */
+(()=>{ /* everything lives inside this function so no globals (like $) clash with the game's own script */
 const CFG={
- user:"rhubix74-tech", repo:"PortaBattle", entry:"index.html",
- // "main" = newest commit (CDN caches ~12h). A tag like "v1.0.0" or a commit hash is permanent and never changes.
- // "" = jsDelivr's latest GitHub release. Override per visit with  loader.html?v=v1.0.0
- ref:"main",
- // jsDelivr mirrors, tried in order. If one is blocked or down, the next is used.
+ user:"rhubix74-tech", repo:"PortaBattle", entry:"index.html", branch:"main",
  hosts:["cdn.jsdelivr.net","fastly.jsdelivr.net","gcore.jsdelivr.net","testingcf.jsdelivr.net"],
- // last resort if every mirror fails (set to "" to disable)
- pages:"https://rhubix74-tech.github.io/PortaBattle/"
+ pages:"https://rhubix74-tech.github.io/PortaBattle/"   // last resort ("" to disable)
 };
-const ref=new URLSearchParams(location.search).has("v")?new URLSearchParams(location.search).get("v"):CFG.ref;
-const base=h=>`https://${h}/gh/${CFG.user}/${CFG.repo}${ref?"@"+ref:""}/`;
-(async()=>{
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search);
+const show=t=>$("src").textContent=t;
+const base=(h,ref)=>`https://${h}/gh/${CFG.user}/${CFG.repo}${ref?"@"+ref:""}/`;
+const get=async(u,json)=>{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return json?r.json():r.text()};
+
+// each resolver returns a commit hash (or a tag you pass with ?v=) for the newest version
+const resolvers=[
+ async()=>(await get(`https://api.github.com/repos/${CFG.user}/${CFG.repo}/commits/${CFG.branch}`,true)).sha,
+ async()=>(await get(`https://data.jsdelivr.com/v1/packages/gh/${CFG.user}/${CFG.repo}/resolved?specifier=${CFG.branch}&t=${Date.now()}`,true)).version
+];
+async function resolve(){
+ if(q.has("v"))return q.get("v");                       // loader.html?v=<tag or hash> pins by hand
+ for(const f of resolvers){
+  try{const v=await f();if(v){try{localStorage.pbRef=v}catch{}return v}}catch(e){console.warn("PortaBattle resolve:",e)}
+ }
+ try{if(localStorage.pbRef)return localStorage.pbRef}catch{} // rate-limited? reuse the last known hash
+ return CFG.branch;                                        // worst case: the moving branch, as before
+}
+async function boot(){
+ const ref=await resolve(),pinned=/^[0-9a-f]{40}$/i.test(ref);
  for(const h of CFG.hosts){
-  document.getElementById("src").textContent=h+(ref?" @ "+ref:"");
+  show(`${h} @ ${pinned?ref.slice(0,7):ref}`);
   try{
-   const r=await fetch(base(h)+CFG.entry,{cache:"no-cache"});
-   if(!r.ok)throw new Error(r.status);
-   let html=await r.text();
+   let html=await get(base(h,ref)+CFG.entry);
    if(!/<html/i.test(html))throw new Error("not a page");
-   html=html.replace(/const HOST="[^"]*"/,'const HOST="."');           // always use the bundled datamon/ + sprites/
-   const tag=`<base href="${base(h)}">`;
+   html=html.replace(/const HOST="[^"]*"/,'const HOST="."');   // always use the bundled datamon/ + sprites/
+   const tag=`<base href="${base(h,ref)}">`;
    html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,m=>m+tag):tag+html;
    document.open();document.write(html);document.close();
    return;
   }catch(e){console.warn("PortaBattle loader:",h,e)}
  }
  if(CFG.pages){location.replace(CFG.pages);return}
- document.getElementById("msg").innerHTML='Could not load PortaBattle from jsDelivr.<small>Check your connection and try again, or <a href="">reload</a>.</small>';
+ $("msg").innerHTML='Could not load PortaBattle.<small>Check your connection and <a href="">reload</a>.</small>';
+}
+boot();
 })();
 </script>
 </body>
