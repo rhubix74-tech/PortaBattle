@@ -631,12 +631,12 @@ const BOSS_MUSIC={};
  ["xerneas yveltal zygarde","xerneasyveltalzygardeboss"],
  ["tapukoko tapulele tapubulu tapufini","tapuboss"],["solgaleo lunala necrozma","solgaleolunalanecrozmaboss"],["necrozmaduskmane necrozmadawnwings","necrozmafusionboss"],["necrozmaultra","ultranecrozmaboss"],
  // Gen 8 (Galar / Crown Tundra)
- ["zacian zamazenta zaciancrowned zamazentacrowned","zacianzamazentaboss"],["eternatus","eternatusboss"],["calyrex calyrexice calyrexshadow","calyrexboss"],["glastrier spectrier","glastrierspectrierboss"],["regieleki regidrago","regirockregiceregisteelboss"],
+ ["zacian zamazenta zaciancrowned zamazentacrowned","zacianzamazentaboss"],["eternatus","eternatusboss"],["calyrex calyrexice calyrexshadow","calyrexboss"],["glastrier spectrier","glastrierspectrierboss"],["kubfu urshifu urshifurapidstrike","urshifuboss"],["regieleki regidrago","regirockregiceregisteelboss"],
  // Gen 9 (Paldea / Kitakami / Blueberry)
- ["koraidon miraidon","koraidonmiraidonboss"],["wochien chienpao tinglu chiyu","treasuresofruinboss"],["okidogi munkidori fezandipiti","loyalthreeboss"],["pecharunt","pecharuntboss"]
+ ["koraidon miraidon","koraidonmiraidonboss"],["wochien chienpao tinglu chiyu","treasuresofruinboss"],["okidogi munkidori fezandipiti","loyalthreeboss"],["ogerpon ogerponwellspring ogerponhearthflame ogerponcornerstone","ogerponboss"],["terapagos terapagosterastal terapagosstellar","terapagosboss"],["pecharunt","pecharuntboss"]
 ].forEach(([ids,f])=>ids.split(" ").forEach(id=>BOSS_MUSIC[id]=f+".mp3"));
 // if a fusion/ultra theme file is missing, fall back along this chain before the generic themes
-const BOSS_FALLBACK={kyuremblack:"kyurem",kyuremwhite:"kyurem",necrozmaduskmane:"necrozma",necrozmadawnwings:"necrozma",necrozmaultra:"necrozmaduskmane",zaciancrowned:"zacian",zamazentacrowned:"zamazenta",calyrexice:"calyrex",calyrexshadow:"calyrex"};
+const BOSS_FALLBACK={kyuremblack:"kyurem",kyuremwhite:"kyurem",necrozmaduskmane:"necrozma",necrozmadawnwings:"necrozma",necrozmaultra:"necrozmaduskmane",zaciancrowned:"zacian",zamazentacrowned:"zamazenta",calyrexice:"calyrex",calyrexshadow:"calyrex",ogerponwellspring:"ogerpon",ogerponhearthflame:"ogerpon",ogerponcornerstone:"ogerpon",terapagosterastal:"terapagos",terapagosstellar:"terapagos"};
 const VOL=.45,bgm=new Audio();bgm.loop=true;bgm.preload="auto";bgm.volume=VOL;
 let bgmWant=false,fadeId=0,muted=false;try{muted=localStorage.getItem("bsMuted")=="1"}catch(e){}
 bgm.muted=muted;
