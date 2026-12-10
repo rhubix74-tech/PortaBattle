@@ -379,13 +379,13 @@ const inCap=q=>!!q&&q.num>0&&q.num<=NUMCAP&&!(q.gen>MAX_GEN)&&q.isNonstandard!="
 const FORCED=new Set; // held items that come with a forme (Rusted Sword, Ogerpon masks)
 // moves this simple engine cannot run correctly
 const BAN=new Set("focuspunch dreameater lastresort suckerpunch fakeout firstimpression belch synchronoise snore spitup futuresight doomdesire explosion selfdestruct mistyexplosion mindblown skydrop burnup counter mirrorcoat metalburst".split(" "));
-if(MAX_GEN>=8)"terablast terastarstorm teraderive expandingforce risingvoltage grassyglide steelroller".split(" ").forEach(i=>BAN.add(i)); // need Tera / terrain, which this engine does not have yet
+if(MAX_GEN>=8)"terablast terastarstorm teraderive".split(" ").forEach(i=>BAN.add(i)); // Terastallization is not in this game (terrain is)
 const TB={normal:"Silk Scarf",fire:"Charcoal",water:"Mystic Water",electric:"Magnet",grass:"Miracle Seed",ice:"Never-Melt Ice",fighting:"Black Belt",poison:"Poison Barb",ground:"Soft Sand",flying:"Sharp Beak",psychic:"Twisted Spoon",bug:"Silver Powder",rock:"Hard Stone",ghost:"Spell Tag",dragon:"Dragon Fang",dark:"Black Glasses",steel:"Metal Coat"};
 const ITEMS={"":["(no item)"]},TBT={},GEM={},TOI={};
 "Leftovers|Black Sludge|Life Orb|Choice Band|Choice Specs|Choice Scarf|Focus Sash|Focus Band|Sitrus Berry|Lum Berry|Expert Belt|Muscle Band|Wise Glasses|Eviolite|Rocky Helmet|Shell Bell|Flame Orb|Toxic Orb|Air Balloon|Light Clay|Quick Claw|Damp Rock|Heat Rock|Smooth Rock|Icy Rock".split("|").forEach(n=>ITEMS[toID(n)]=[n]);
 for(const t in TB){const i=toID(TB[t]);ITEMS[i]=[TB[t]];TBT[i]=t;TOI[t]=i;const gid=t+"gem";ITEMS[gid]=[t[0].toUpperCase()+t.slice(1)+" Gem"];GEM[gid]=t}
 const IMPL=new Set(Object.keys(ITEMS)),MEGA={},ZC={},ZOI={};let RAWM={};
-const AB=new Set("hugepower purepower adaptability technician ironfist reckless sheerforce guts hustle sniper tintedlens moldbreaker compoundeyes skilllink thickfat solidrock filter multiscale sturdy levitate flashfire waterabsorb dryskin voltabsorb lightningrod motordrive sapsipper stormdrain marvelscale wonderguard magicguard poisonheal naturalcure regenerator intimidate static flamebody poisonpoint effectspore roughskin ironbarbs speedboost moxie prankster swiftswim chlorophyll sandrush overcoat drizzle drought sandstream snowwarning serenegrace shedskin icebody raindish clearbody whitesmoke innerfocus limber insomnia vitalspirit waterveil immunity magmaarmor defiant rockhead battlearmor shellarmor owntempo beastboost soulheart moody download trace slowstart truant defeatist aerilate pixilate refrigerate galvanize normalize toughclaws strongjaw megalauncher steelworker sandforce analytic parentalbond blaze overgrow torrent swarm heatproof waterbubble fluffy icescales furcoat solarpower flareboost toxicboost unburden quickfeet slushrush sandveil snowcloak tangledfeet wonderskin noguard unaware simple contrary hypercutter bigpecks competitive magicbounce soundproof bulletproof sweetveil leafguard comatose earlybird synchronize hydration shielddust stench poisontouch liquidooze gooey tanglinghair mummy lingeringaroma aftermath innardsout weakarmor stamina justified rattled watercompaction angerpoint berserk colorchange protean disguise superluck merciless scrappy teravolt turboblaze infiltrator neuroforce prismarmor shadowshield fullmetalbody galewings triage shadowtag arenatrap magnetpull cloudnine airlock baddreams darkaura fairyaura aurabreak desolateland primordialsea deltastream".split(" "));
+const AB=new Set("hugepower purepower adaptability technician ironfist reckless sheerforce guts hustle sniper tintedlens moldbreaker compoundeyes skilllink thickfat solidrock filter multiscale sturdy levitate flashfire waterabsorb dryskin voltabsorb lightningrod motordrive sapsipper stormdrain marvelscale wonderguard magicguard poisonheal naturalcure regenerator intimidate static flamebody poisonpoint effectspore roughskin ironbarbs speedboost moxie prankster swiftswim chlorophyll sandrush overcoat drizzle drought sandstream snowwarning serenegrace shedskin icebody raindish clearbody whitesmoke innerfocus limber insomnia vitalspirit waterveil immunity magmaarmor defiant rockhead battlearmor shellarmor owntempo beastboost soulheart moody download trace slowstart truant defeatist aerilate pixilate refrigerate galvanize normalize toughclaws strongjaw megalauncher steelworker sandforce analytic parentalbond blaze overgrow torrent swarm heatproof waterbubble fluffy icescales furcoat solarpower flareboost toxicboost unburden quickfeet slushrush sandveil snowcloak tangledfeet wonderskin noguard unaware simple contrary hypercutter bigpecks competitive magicbounce soundproof bulletproof sweetveil leafguard comatose earlybird synchronize hydration shielddust stench poisontouch liquidooze gooey tanglinghair mummy lingeringaroma aftermath innardsout weakarmor stamina justified rattled watercompaction angerpoint berserk colorchange protean disguise superluck merciless scrappy teravolt turboblaze infiltrator neuroforce prismarmor shadowshield fullmetalbody electricsurge grassysurge mistysurge psychicsurge surgesurfer grasspelt hadronengine seedsower galewings triage shadowtag arenatrap magnetpull cloudnine airlock baddreams darkaura fairyaura aurabreak desolateland primordialsea deltastream".split(" "));
 function buildItems(dex,items){ // Mega/Primal formes + the real item list from Showdown
  for(const id in dex){const p=dex[id];if(!(p.num>0&&p.num<=809)||!/^(Mega|Mega-X|Mega-Y|Primal)$/.test(p.forme||""))continue; // Megas stay as in the Gen 7 game (incl. the Legends Z-A ones for older species)
   const it=toID(p.requiredItem||(p.requiredItems||[])[0]||""),rm=toID(p.requiredMove||(id=="rayquazamega"?"dragonascent":""));if(!it&&!rm)continue;const b=p.baseStats;
@@ -443,15 +443,22 @@ function addMove(id,m){
  const o={id,n:m.name,type:m.type.toLowerCase(),cat:m.category=="Physical"?"p":m.category=="Special"?"s":"x",pow:G5[id]??m.basePower,acc:m.accuracy===true?0:m.accuracy,pri:m.priority||0,ct:!!f.contact,punch:!!f.punch,bite:!!f.bite,pulse:!!f.pulse,snd:!!f.sound,bullet:!!f.bullet,sec:!!m.secondary,crit:m.critRatio||1,zm:m.zMove||null};
  const ratio=x=>x&&x[0]/x[1];o.drain=ratio(m.drain);o.recoil=ratio(m.recoil);o.heal=ratio(m.heal);
  if(m.multihit)o.hits=m.multihit;
+ if(TX[id])o.tx=TX[id];
+ if(m.willCrit)o.crit=4;                                              // always a critical hit (Frost Breath, Surging Strikes, Wicked Blow...)
+ if(m.overrideOffensiveStat)o.oa=m.overrideOffensiveStat;             // Body Press attacks with Defense
+ if(m.overrideDefensiveStat)o.od=m.overrideDefensiveStat;             // Psyshock / Psystrike / Secret Sword hit the target's Defense
+ if(m.overrideOffensivePokemon=="target")o.op=1;                      // Foul Play uses the target's Attack
+ if(m.multiaccuracy)o.macc=1;if(id=="triplekick"||id=="tripleaxel")o.esc=1; // every hit rolls accuracy; Triple Kick / Axel grow stronger each hit
+ if(id=="boltbeak"||id=="fishiousrend")o.first=1;                     // double power if the user moves before the target
  const boosts=b=>b&&Object.entries(b).filter(([k])=>k in {atk:1,def:1,spa:1,spd:1,spe:1}).map(([k,v])=>[k,v]);
  if(o.cat=="x"){
   if(m.status)o.st=m.status,o.ch=100;
   const b=boosts(m.boosts);if(b&&b.length){if(m.target=="self")o.self=b;else o.foe=b}
   const sc=m.sideCondition,vs=m.volatileStatus;
-  if(m.weather)o.wx=WID[toID(m.weather)];
+  if(m.weather)o.wx=WID[toID(m.weather)];if(m.terrain&&TID[toID(m.terrain)])o.ter=TID[toID(m.terrain)];
   if(HK[sc])o.haz=sc;if(sc=="reflect"||sc=="lightscreen")o.scr=sc;
   if(vs=="protect")o.prot=1;if(vs=="confusion")o.conf=1;if(vs=="leechseed")o.leech=1;
-  if(!(o.st||o.self||o.foe||o.heal||o.wx||o.haz||o.scr||o.prot||o.conf||o.leech))return;
+  if(!(o.st||o.self||o.foe||o.heal||o.wx||o.ter||o.haz||o.scr||o.prot||o.conf||o.leech))return;
  }else{
   if(!o.pow)return;
   const x=m.secondary;if(x){if(x.status)o.st=x.status,o.ch=x.chance;if(x.boosts)o.foe=boosts(x.boosts),o.fch=x.chance;if(x.self?.boosts)o.self=boosts(x.self.boosts),o.sch=x.chance;if(x.volatileStatus=="flinch")o.flinch=x.chance}
@@ -462,7 +469,7 @@ function addMove(id,m){
 async function load(){
  try{
   const[dex,moves,learn,items]=await Promise.all([data("pokedex","BattlePokedex"),data("moves","BattleMovedex"),data("learnsets","BattleLearnsets"),data("items","BattleItems").catch(()=>({}))]);
-  RAW=dex;RAWM=moves;LEARN=learn;buildItems(dex,items);for(const id in moves)addMove(id,moves[id]);
+  RAW=dex;RAWM=moves;LEARN=learn;buildItems(dex,items);if(ITEMS.terrainextender)IMPL.add("terrainextender");for(const id in moves)addMove(id,moves[id]);
   DEX=Object.entries(dex).filter(([id,p])=>inCap(p)&&id!="necrozmaultra"&&formeOK(p.forme)).map(([id,p])=>{const b=p.baseStats,fm=p.forme||"";return{id,n:p.name,num:p.num,gen:p.gen>=8?p.gen:/Galar|Hisui/.test(fm)?8:/Paldea/.test(fm)?9:genOf(p.num),fi:(FORMES8.test(fm)||FORMES9.test(fm))&&p.requiredItem?toID(p.requiredItem):"",forme:fm,types:g5t(p),tags:p.tags||[],abs:Object.values(p.abilities||{}),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:!(p.evos||[]).some(e=>inCap(dex[toID(e)])),
    sprite:toID(p.baseSpecies||p.name)+(p.forme?"-"+toID(p.forme):"")}}).sort((a,b)=>a.num-b.num);
   for(const d of DEX)if(d.fi){FORCED.add(d.fi);ITEMS[d.fi]=[dex[d.id].requiredItem,"",d.n]}
@@ -842,7 +849,7 @@ function setEnv(fi,seed){let i;if(fi!=null)i=fi;else do i=rnd(ENVS.length);while
  return e.n}
 
 async function beginBattle(){
- over=false;busy=true;W=mode=="custom"&&FLD.wx?{t:FLD.wx,n:Infinity}:{t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;
+ over=false;busy=true;W=mode=="custom"&&FLD.wx?{t:FLD.wx,n:Infinity}:{t:null,n:0};TER=mode=="custom"&&FLD.ter?{t:FLD.ter,n:Infinity}:{t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;
  $("#log").innerHTML="";for(const x of["#home","#setup","#chpanel","#again"])$(x).classList.add("hide");$("#battle").classList.remove("hide");
  drawMon(P,1);drawMon(E,2);say(`📍 <i>${setEnv()}</i>`);startMusic(themeFor());if(mode=="ch")say(`<b>${CH.label}</b> wants to battle!`);
  say(`Foe sent out <b>${cur(E).d.n}</b>! Go, <b>${cur(P).d.n}</b>!`);controls();
@@ -860,9 +867,19 @@ $("#go").onclick=()=>{bossFight=false;if(mode=="ch")return startChallenge();if(m
 $("#again").onclick=()=>{if(PV){pvLeave();return}stopMusic(0);P=E=null;$("#battle").classList.add("hide");$("#setup").classList.remove("hide");roster()};
 
 /* ---------- battle (Gen 7 rules) ---------- */
-let W={t:null,n:0};
+let W={t:null,n:0},TER={t:null,n:0}; // TER: the active terrain (electric / grassy / misty / psychic), n = turns left
 const WN={rain:"Rain",sun:"Harsh sunlight",sand:"Sandstorm",hail:"Hail"},WMSG={rain:"It started to rain!",sun:"The sunlight turned harsh!",sand:"A sandstorm kicked up!",hail:"It started to hail!"};
 const ROCK={rain:"damprock",sun:"heatrock",sand:"smoothrock",hail:"icyrock"};
+// ---- Terrain (Gen 6+): 5 turns (8 with Terrain Extender); only affects grounded Pokémon ----
+const TERN={electric:"Electric Terrain",grassy:"Grassy Terrain",misty:"Misty Terrain",psychic:"Psychic Terrain"},TMSG={electric:"An electric current ran across the battlefield!",grassy:"Grass grew to cover the battlefield!",misty:"Mist swirled about the battlefield!",psychic:"The battlefield got weird!"},TEND={electric:"The electricity disappeared from the battlefield.",grassy:"The grass disappeared from the battlefield.",misty:"The mist disappeared from the battlefield.",psychic:"The weirdness disappeared from the battlefield."};
+const TID={electricterrain:"electric",grassyterrain:"grassy",mistyterrain:"misty",psychicterrain:"psychic"},TSURGE={electricsurge:"electric",grassysurge:"grassy",mistysurge:"misty",psychicsurge:"psychic",hadronengine:"electric"};
+const TX={risingvoltage:"rv",expandingforce:"ef",terrainpulse:"tp",psyblade:"psy",steelroller:"rm0",icespinner:"rm",hydrosteam:"hs",weatherball:"wb"}; // moves whose power / type / effect depends on the field
+const TPTYPE={electric:"electric",grassy:"grass",misty:"fairy",psychic:"psychic"},WBTYPE={sun:"fire",rain:"water",sand:"rock",hail:"ice"};
+const TBOOST=MAX_GEN>=8?5325:6144; // terrain-boosted moves: x1.3 from Gen 8, x1.5 before
+const onTer=(m,t)=>TER.t==t&&m.hp>0&&grd(m);
+const terLen=m=>m.item=="terrainextender"?8:5;
+function setTer(t,n){if(TER.t==t)return false;TER={t,n};say(TMSG[t]);info(P);info(E);return true}
+function endTer(){if(!TER.t)return;say(TEND[TER.t]);TER={t:null,n:0};info(P);info(E)}
 const cur=s=>s.team[s.i],num=s=>s==P?1:2,opp=s=>s==P?E:P,sideOf=m=>P.team.includes(m)?P:E,name=s=>s.who+cur(s).d.n;
 const say=t=>{const l=$("#log");l.insertAdjacentHTML("beforeend",`<div>${PV?tok(t,PV.host):t}</div>`);l.scrollTop=l.scrollHeight;if(PV&&PV.host)pvEmit({t:"say",h:t})};
 function drawMon(s,n){const el=$("#m"+n);el.className="mon";sprite(el,cur(s).d,n==1?"back":"front",true);if(cur(s).hp<=0)el.classList.add("ko");info(s);if(PV&&PV.host){const d=cur(s).d;pvEmit({t:"mon",who:s==P?"P":"E",d:{sprite:d.sprite,n:d.n,types:d.types},ko:cur(s).hp<=0})}}
@@ -870,7 +887,7 @@ function hudHTML(s,mine){const m=cur(s),pc=Math.max(0,m.hp/m.max*100),bs=Object.
  const SN={slp:"SLP",par:"PAR",brn:"BRN",psn:"PSN",tox:"TOX",frz:"FRZ"},cl=pc>50?"hi":pc>20?"mid":"lo";
  return `<div class="nm"><b>${m.d.n}</b><span class="lv"><small>Lv</small>${m.lv||100}</span></div><div class="hpr"><span class="hpl">HP</span><div class="bar"><i class="${cl}" style="width:${pc}%"></i></div></div>${mine?`<div class="hpn">${Math.ceil(m.hp)}<small> / ${m.max}</small></div>`:""}<div class="sts">${m.st?`<span class="st st-${m.st}">${SN[m.st]}</span>`:""}${m.conf?`<span class="st st-conf">CONF</span>`:""}${bs?`<span class="bst">${bs}</span>`:""}</div><div class="sub">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div><div class="pty">${s.team.map(x=>`<i class="${x.hp>0?(x.st?"sk":"ok"):"ko"}"></i>`).join("")}</div>`}
 function info(s){$("#i"+num(s)).innerHTML=hudHTML(s,s==P);
- const w=$("#wx");w.style.display=W.t?"":"none";w.textContent=W.t?WN[W.t]+(W.n<99?` (${W.n})`:""):"";if(PV&&PV.host)pvEmit({t:"hud",who:s==P?"P":"E",h:hudHTML(s,s!=P),wx:w.style.display?"":w.textContent});bossHud()}
+ const w=$("#wx"),lab=[W.t&&WN[W.t]+(W.n<99?` (${W.n})`:""),TER.t&&TERN[TER.t]+(TER.n<99?` (${TER.n})`:"")].filter(Boolean).join(" · ");w.style.display=lab?"":"none";w.textContent=lab;if(PV&&PV.host)pvEmit({t:"hud",who:s==P?"P":"E",h:hudHTML(s,s!=P),wx:w.style.display?"":w.textContent});bossHud()}
 // Cinematic boss bar: one fixed HP pool per difficulty, so every species lasts the same fight.
 function bossHud(){
  const hud=$("#bosshud"),box=$("#battle");
@@ -889,19 +906,19 @@ const stage=n=>n>=0?(2+n)/2:2/(2-n),grd=m=>!m.d.types.includes("flying")&&m.ab!=
 // Fixed-point modifiers like the games: values are n/4096, chained with (a*b+2048)>>12, applied with round-half-down.
 const pr=(v,m)=>Math.floor((Math.floor(v*m)+2047)/4096);
 function stat(m,k,z,x=4096){let v=Math.floor(m[k]*stage(z?0:m.b[k])*(m.fx||1)),a=m.ab,w=WT(),c=4096;const ap=y=>c=(c*y+2048)>>12;
- if(k=="spe"){if(m.st=="par"&&a!="quickfeet")ap(2048);if(a=="quickfeet"&&m.st)ap(6144);if(a=="unburden"&&!m.item&&m.i0)ap(8192);if(a=="slushrush"&&w=="hail")ap(8192);if(m.ss>0)ap(2048);if(m.item=="choicescarf")ap(6144);if(a=="swiftswim"&&w=="rain"||a=="chlorophyll"&&w=="sun"||a=="sandrush"&&w=="sand")ap(8192)}
+ if(k=="spe"){if(m.st=="par"&&a!="quickfeet")ap(2048);if(a=="quickfeet"&&m.st)ap(6144);if(a=="unburden"&&!m.item&&m.i0)ap(8192);if(a=="slushrush"&&w=="hail")ap(8192);if(m.ss>0)ap(2048);if(m.item=="choicescarf")ap(6144);if(a=="surgesurfer"&&TER.t=="electric")ap(8192);if(a=="swiftswim"&&w=="rain"||a=="chlorophyll"&&w=="sun"||a=="sandrush"&&w=="sand")ap(8192)}
  else if(k=="atk"){if(a=="hugepower"||a=="purepower")ap(8192);if(a=="guts"&&m.st)ap(6144);if(a=="hustle")ap(6144);if(a=="toxicboost"&&(m.st=="psn"||m.st=="tox"))ap(6144);if(a=="defeatist"&&m.hp<=m.max/2)ap(2048);if(m.ss>0)ap(2048);if(m.item=="choiceband")ap(6144)}
- else if(k=="spa"){if(a=="solarpower"&&w=="sun")ap(6144);if(a=="flareboost"&&m.st=="brn")ap(6144);if(a=="defeatist"&&m.hp<=m.max/2)ap(2048);if(m.item=="choicespecs")ap(6144)}
- else{if(k=="def"&&a=="furcoat")ap(8192);if(k=="def"&&a=="marvelscale"&&m.st)ap(6144);if(k=="spd"&&w=="sand"&&m.d.types.includes("rock"))ap(6144);if(m.item=="eviolite"&&!m.d.full)ap(6144)}
+ else if(k=="spa"){if(a=="hadronengine"&&TER.t=="electric")ap(5461);if(a=="solarpower"&&w=="sun")ap(6144);if(a=="flareboost"&&m.st=="brn")ap(6144);if(a=="defeatist"&&m.hp<=m.max/2)ap(2048);if(m.item=="choicespecs")ap(6144)}
+ else{if(k=="def"&&a=="furcoat")ap(8192);if(k=="def"&&a=="grasspelt"&&TER.t=="grassy")ap(6144);if(k=="def"&&a=="marvelscale"&&m.st)ap(6144);if(k=="spd"&&w=="sand"&&m.d.types.includes("rock"))ap(6144);if(m.item=="eviolite"&&!m.d.full)ap(6144)}
  if(x!=4096)ap(x);return Math.max(1,pr(v,c))}
 function dmg(a,d,mv,roll=true){ // Showdown/Gen 7 order: base, weather, crit, random, STAB, type, burn, final modifiers
  const ph=mv.cat=="p",da=MB(a.ab)?"":d.ab,ty=mv.type,Li=a.item;
  const dt=a.ab=="scrappy"&&(ty=="normal"||ty=="fighting")?d.d.types.filter(x=>x!="ghost"):d.d.types; // Scrappy hits Ghosts
  let e=eff2(ty,dt);if(ty=="ground"&&!(MB(a.ab)&&d.ab=="levitate"?!d.d.types.includes("flying")&&d.item!="airballoon":grd(d)))e=0; // Mold Breaker ignores Levitateif(da=="wonderguard"&&e<=1)e=0;
  if(!e)return{v:0,e,crit:false};
- const sk=ph?"atk":"spa",dk=ph?"def":"spd";
+ const sk=mv.oa||(ph?"atk":"spa"),dk=mv.od||(ph?"def":"spd"),AM=mv.op?d:a;
  const cs=roll&&!["battlearmor","shellarmor"].includes(da)&&(a.ab=="merciless"&&(d.st=="psn"||d.st=="tox")||Math.random()<[1/24,1/8,1/2,1][Math.min(3,(mv.crit||1)-1+(a.dh||0)+(a.ab=="superluck"?1:0))]); // Gen 7 crit stages
- const A=stat(a,sk,cs&&a.b[sk]<0||da=="unaware",da=="thickfat"&&(ty=="fire"||ty=="ice")?2048:4096),D=stat(d,dk,cs&&d.b[dk]>0||a.ab=="unaware");
+ const A=stat(AM,sk,cs&&AM.b[sk]<0||da=="unaware",da=="thickfat"&&(ty=="fire"||ty=="ice")?2048:4096),D=stat(d,dk,cs&&d.b[dk]>0||a.ab=="unaware");
  let bm=4096;const bp=x=>bm=(bm*x+2048)>>12; // base power modifiers
  if(a.ab=="technician"&&mv.pow<=60)bp(6144);if(a.ab=="ironfist"&&mv.punch)bp(4915);if(a.ab=="reckless"&&mv.recoil)bp(4915);if(a.ab=="sheerforce"&&mv.sec)bp(5325);
  const wt=WT();
@@ -911,9 +928,14 @@ function dmg(a,d,mv,roll=true){ // Showdown/Gen 7 order: base, weather, crit, ra
  if(a.ab=="waterbubble"&&ty=="water")bp(8192);if((da=="waterbubble"||da=="heatproof")&&ty=="fire")bp(2048);if(da=="fluffy"){if(mv.ct)bp(2048);if(ty=="fire")bp(8192)}if(da=="icescales"&&!ph)bp(2048);
  if((ty=="fairy"&&anyAb("fairyaura"))||(ty=="dark"&&anyAb("darkaura")))bp(anyAb("aurabreak")?3072:5448);
  if(da=="dryskin"&&ty=="fire")bp(5120);if(a.ab=="flashfire"&&a.ff&&ty=="fire")bp(6144);if(TBT[Li]==ty)bp(4915);if(GEM[Li]==ty)bp(5325);if(Li=="muscleband"&&ph||Li=="wiseglasses"&&!ph)bp(4505);
+ {const tr=TER.t,tx=mv.tx; // terrain: grounded attackers boost their matching type, grounded targets are shielded
+  if(tr&&grd(a)&&(tr=="electric"&&ty=="electric"||tr=="grassy"&&ty=="grass"||tr=="psychic"&&ty=="psychic"))bp(TBOOST);
+  if(tr&&grd(d)){if(tr=="misty"&&ty=="dragon")bp(2048);if(tr=="grassy"&&(mv.id=="earthquake"||mv.id=="bulldoze"||mv.id=="magnitude"))bp(2048)}
+  if(tx=="rv"&&tr=="electric"&&grd(d))bp(8192);if(tx=="ef"&&tr=="psychic"&&grd(a))bp(6144);if(tx=="psy"&&tr=="electric"&&grd(a))bp(6144);
+  if(tx=="tp"&&tr&&grd(a))bp(8192);if(tx=="wb"&&wt)bp(8192);if(mv.first&&actIx==0)bp(8192)}
  const p=Math.max(1,pr(mv.pow,bm));
  let v=Math.floor(Math.floor(Math.floor(LV(a)*p*A)/D)/50)+2;   // floor(floor(floor(2L/5+2)*P*A)/D)/50)+2
- if(wt=="rain"&&ty=="water"||wt=="sun"&&ty=="fire")v=pr(v,6144);else if(wt=="rain"&&ty=="fire"||wt=="sun"&&ty=="water")v=pr(v,2048);
+ if(wt=="rain"&&ty=="water"||wt=="sun"&&(ty=="fire"||mv.tx=="hs"))v=pr(v,6144);else if(wt=="rain"&&ty=="fire"||wt=="sun"&&ty=="water")v=pr(v,2048);
  if(cs)v=Math.floor(v*1.5);                                   // Gen 6+: crits are x1.5
  v=Math.floor(v*(roll?85+rnd(16):92)/100);                    // random 85-100%
  if(a.d.types.includes(ty))v=pr(v,a.ab=="adaptability"?8192:6144); // STAB
@@ -931,8 +953,9 @@ const IMMUNE={brn:["fire"],par:["electric"],psn:["poison","steel"],tox:["poison"
 const AIM={limber:["par"],insomnia:["slp"],vitalspirit:["slp"],waterveil:["brn"],immunity:["psn","tox"],magmaarmor:["frz"],sweetveil:["slp"],waterbubble:["brn"],comatose:["slp","par","brn","psn","tox","frz"]};
 const ABS={waterabsorb:["water","h"],dryskin:["water","h"],stormdrain:["water","spa"],voltabsorb:["electric","h"],lightningrod:["electric","spa"],motordrive:["electric","spe"],sapsipper:["grass","atk"],flashfire:["fire","ff"]};
 const WORD={brn:"was burned",par:"is paralyzed",psn:"was poisoned",tox:"was badly poisoned",frz:"was frozen solid",slp:"fell asleep"};
-const pri=(m,mv)=>(mv.pri||0)+(m.ab=="prankster"&&mv.cat=="x"?1:0)+(m.ab=="galewings"&&mv.type=="flying"&&m.hp==m.max?1:0)+(m.ab=="triage"&&mv.heal?3:0);
-function inflict(s,st,loud){const m=cur(s);if(st=="slp"&&(mode=="custom"||mode=="pvp")&&R.sleep&&s.team.some(x=>x!=m&&x.hp>0&&x.st=="slp")){if(loud)say("But it failed! (Sleep Clause)");return}if(m.st||m.hp<=0||IMMUNE[st].some(t=>m.d.types.includes(t))||(AIM[m.ab]||[]).includes(st)||st=="frz"&&WT()=="sun"||m.ab=="leafguard"&&WT()=="sun"){if(loud)say("But it failed!");return}m.st=st;if(st=="slp"){m.slp=1+rnd(3);if(m.ab=="earlybird")m.slp>>=1}m.tox=0;say(`${name(s)} ${WORD[st]}!`);info(s);items(s);
+const pri=(m,mv)=>(mv.pri||0)+(m.ab=="prankster"&&mv.cat=="x"?1:0)+(m.ab=="galewings"&&mv.type=="flying"&&m.hp==m.max?1:0)+(m.ab=="triage"&&mv.heal?3:0)+(mv.id=="grassyglide"&&onTer(m,"grassy")?1:0);
+function inflict(s,st,loud){const m=cur(s);
+ if(m.hp>0&&(onTer(m,"misty")||st=="slp"&&onTer(m,"electric"))){if(loud)say(`${name(s)} is protected by ${TERN[TER.t]}!`);return}if(st=="slp"&&(mode=="custom"||mode=="pvp")&&R.sleep&&s.team.some(x=>x!=m&&x.hp>0&&x.st=="slp")){if(loud)say("But it failed! (Sleep Clause)");return}if(m.st||m.hp<=0||IMMUNE[st].some(t=>m.d.types.includes(t))||(AIM[m.ab]||[]).includes(st)||st=="frz"&&WT()=="sun"||m.ab=="leafguard"&&WT()=="sun"){if(loud)say("But it failed!");return}m.st=st;if(st=="slp"){m.slp=1+rnd(3);if(m.ab=="earlybird")m.slp>>=1}m.tox=0;say(`${name(s)} ${WORD[st]}!`);info(s);items(s);
  if(m.ab=="synchronize"&&!NOSYNC&&["brn","par","psn","tox"].includes(st)){const fo=opp(s);if(cur(fo).hp>0){say(`${name(s)}'s Synchronize shared the status!`);inflict(fo,st)}}}
 function hurt(s,v,direct){const m=cur(s);
  if(direct&&v>=m.hp){if(m.hp==m.max&&(m.item=="focussash"||m.ab=="sturdy")){v=m.hp-1;if(m.item=="focussash"){m.item="";say(`${name(s)} hung on using its Focus Sash!`)}else say(`${name(s)} endured the hit!`)}
@@ -971,6 +994,7 @@ async function enter(s){const m=cur(s),h=s.hz;
   if(m.ab=="download"&&cur(o).hp>0){const c=cur(o),k=stat(c,"def")<stat(c,"spd")?"atk":"spa";say(`${name(s)}'s Download!`);change(s,[[k,1]])}
   if(m.ab=="intimidate"&&cur(o).hp>0){say(`${name(s)}'s Intimidate!`);change(o,[["atk",-1]],true)}
   const w={drizzle:"rain",drought:"sun",sandstream:"sand",snowwarning:"hail"}[m.ab];if(w&&W.t!=w)setW(w,m.item==ROCK[w]?8:5); // Gen 6+: ability weather lasts 5 turns (8 with the rock)
+  {const ts=TSURGE[m.ab];if(ts)setTer(ts,terLen(m))}
   if(!m.mega&&isPrimal(m))await megaEvo(s); // Primal Reversion happens automatically
   items(s)}
  await wait(250)}
@@ -984,6 +1008,7 @@ function onHit(s,t,a,tg,mv,dealt,crit){ // abilities that react to being hit (or
   if(a.ab=="poisontouch"&&alive&&Math.random()<.3)inflict(t,"psn");
  }
  if(!alive)return;
+ if(tg.ab=="seedsower")setTer("grassy",terLen(tg));
  if(tg.ab=="weakarmor"&&ph)change(t,[["def",-1],["spe",2]]);
  if(tg.ab=="stamina")change(t,[["def",1]]);
  if(tg.ab=="justified"&&ty=="dark")change(t,[["atk",1]]);
@@ -1004,6 +1029,8 @@ async function act(s,t,mv){
  if(mv.z)say(`${name(s)} surrounded itself with its Z-Power!`);
  if(!mv.bn)say(`${name(s)} used <b>${mv.z?"⚡ ":""}${mv.n}</b>!`);
  if(a.ab=="truant")a.lz=true;
+ if(mv.tx=="tp"&&TER.t&&grd(a))mv={...mv,type:TPTYPE[TER.t]};   // Terrain Pulse takes the terrain's type
+ if(mv.tx=="wb"&&WT())mv={...mv,type:WBTYPE[WT()]};              // Weather Ball takes the weather's type
  {const AT={aerilate:"flying",pixilate:"fairy",refrigerate:"ice",galvanize:"electric"}; // Normal moves change type (x1.2); Normalize makes everything Normal
   if(mv.cat!="x"&&!mv.ate){if(a.ab=="normalize")mv={...mv,type:"normal",ate:1};else if(AT[a.ab]&&mv.type=="normal")mv={...mv,type:AT[a.ab],ate:1}}
   if(a.ab=="protean"&&mv.type&&!(a.d.types.length==1&&a.d.types[0]==mv.type)){a.dt0??=a.d;a.d={...a.d,types:[mv.type]};say(`${name(s)} became ${mv.type}-type!`);info(s)}}
@@ -1013,9 +1040,11 @@ async function act(s,t,mv){
  const tg=cur(t),needs=mv.cat!="x"||mv.st||mv.foe||mv.conf||mv.leech;
  if(needs&&tg.hp<=0){say("But there was no target!");return}
  if(W.pr&&mv.cat!="x"&&mv.type==(W.t=="rain"?"fire":"water")){say(`The ${W.t=="rain"?"Fire":"Water"}-type attack fizzled out in the ${W.t=="rain"?"heavy rain":"extremely harsh sunlight"}!`);return wait(500)}
+ if(mv.tx=="rm0"&&!TER.t){say("But it failed!");return wait(400)}  // Steel Roller needs a terrain to destroy
  const pz=tg.prot&&mv.z&&mv.cat!="x";
  if(needs&&tg.prot&&!pz){say(`${name(t)} protected itself!`);return wait(400)}
  if(pz)say(`${name(t)} couldn't fully protect itself!`);
+ if(needs&&tg.hp>0&&pri(a,mv)>0&&onTer(tg,"psychic")){say(`${name(t)} is protected by the Psychic Terrain!`);return wait(400)}
  if(!MB(a.ab)){
   if(mv.cat=="x"&&tg.ab=="magicbounce"&&!mv.bn&&(mv.st||mv.foe||mv.conf||mv.leech||mv.haz)){say(`${name(t)}'s Magic Bounce bounced the move back!`);
    if(mv.st)inflict(s,mv.st,true);if(mv.foe)change(s,mv.foe,true);if(mv.leech&&!a.leech&&!a.d.types.includes("grass")){a.leech=true;say(`${name(s)} was seeded!`)}
@@ -1030,12 +1059,13 @@ async function act(s,t,mv){
  if(mv.cat!="x"){
   let n=1;if(mv.hits)n=Array.isArray(mv.hits)?(a.ab=="skilllink"?5:(r=>r<.35?2:r<.7?3:r<.85?4:5)(Math.random())):mv.hits;
   if(!mv.hits&&a.ab=="parentalbond")n=2;let dealt=0,r,count=0,anyCrit=false;
-  while(count<n&&tg.hp>0){r=dmg(a,tg,mv);if(!r.e)break;if(a.ab=="parentalbond"&&count==1&&!mv.hits)r.v=Math.max(1,r.v/4|0);if(tg.ab=="disguise"&&!tg.dis&&!MB(a.ab)){tg.dis=true;r.v=0;say(`${name(t)}'s Disguise was busted!`)}dealt+=hurt(t,pz?Math.max(1,r.v/4|0):r.v,true);count++;if(r.crit){anyCrit=true;say("A critical hit!")}if(tg.item=="airballoon"){tg.item="";say(`${name(t)}'s Air Balloon popped!`)}}
+  while(count<n&&tg.hp>0){if(count>0&&mv.macc&&acc&&a.ab!="skilllink"&&Math.random()*100>=acc)break;r=dmg(a,tg,mv.esc?{...mv,pow:mv.pow*(count+1)}:mv);if(!r.e)break;if(a.ab=="parentalbond"&&count==1&&!mv.hits)r.v=Math.max(1,r.v/4|0);if(tg.ab=="disguise"&&!tg.dis&&!MB(a.ab)){tg.dis=true;r.v=0;say(`${name(t)}'s Disguise was busted!`)}dealt+=hurt(t,pz?Math.max(1,r.v/4|0):r.v,true);count++;if(r.crit){anyCrit=true;say("A critical hit!")}if(tg.item=="airballoon"){tg.item="";say(`${name(t)}'s Air Balloon popped!`)}}
   if(!count){say(`It doesn't affect ${name(t)}…`);return wait(500)}
   $("#m"+num(t)).classList.add("hit");await wait(450);$("#m"+num(t)).classList.remove("hit");
   if(n>1)say(`Hit ${count} time(s)!`);if(r.e>1)say("It's super effective!");if(r.e<1)say("It's not very effective…");
   if(GEM[a.item]==mv.type){say(`${name(s)}'s ${ITEMS[a.item][0]} strengthened the move!`);a.item=""}
   if(mv.type=="fire"&&tg.st=="frz"){tg.st=null;info(t)}
+  if((mv.tx=="rm"||mv.tx=="rm0")&&TER.t)endTer(); // Ice Spinner / Steel Roller wipe out the terrain
   if(mv.ct&&dealt){const ra=tg.ab,mg=a.ab=="magicguard";
    if(tg.item=="rockyhelmet"&&!mg){hurt(s,Math.max(1,a.max/6|0));say(`${name(s)} was hurt by the Rocky Helmet!`)}
    if((ra=="roughskin"||ra=="ironbarbs")&&!mg){hurt(s,Math.max(1,a.max/8|0));say(`${name(s)} was hurt by ${tg.abn}!`)}
@@ -1052,11 +1082,12 @@ async function act(s,t,mv){
   items(t);
  }else{
   if(mv.st){if(mv.id=="thunderwave"&&!eff("electric",tg.d.types))say(`It doesn't affect ${name(t)}…`);else inflict(t,mv.st,true)}
-  if(mv.conf){if(tg.conf||tg.ab=="owntempo"||tg.hp<=0)say("But it failed!");else{tg.conf=2+rnd(4);say(`${name(t)} became confused!`);info(t);items(t)}}
+  if(mv.conf){if(tg.conf||tg.ab=="owntempo"||tg.hp<=0||onTer(tg,"misty"))say("But it failed!");else{tg.conf=2+rnd(4);say(`${name(t)} became confused!`);info(t);items(t)}}
   if(mv.leech){if(tg.leech||tg.d.types.includes("grass"))say("But it failed!");else{tg.leech=true;say(`${name(t)} was seeded!`)}}
   if(mv.haz){const k=HK[mv.haz],lim=k=="sr"?1:k=="sp"?3:2;if(t.hz[k]>=lim)say("But it failed!");else{t.hz[k]++;say(k=="sr"?"Pointed stones float around the foe!":k=="sp"?"Spikes were scattered around the foe!":"Poison spikes were scattered around the foe!")}}
   if(mv.scr){if(s.scr[mv.scr])say("But it failed!");else{s.scr[mv.scr]=a.item=="lightclay"?8:5;say(`${mv.n} raised the team's defenses!`)}}
   if(mv.wx){if(W.t==mv.wx&&!W.pr)say("But it failed!");else setW(mv.wx,a.item==ROCK[mv.wx]?8:5)}
+  if(mv.ter){if(TER.t==mv.ter)say("But it failed!");else setTer(mv.ter,terLen(a))}
  }
  if(mv.heal){heal(s,a.max*mv.heal);say(`${name(s)} restored HP.`)}
  if(mv.z&&mv.cat=="x")zFx(s,mv.zm);
@@ -1077,6 +1108,7 @@ const score=(a,d,m)=>{const ab=ABS[d.ab];if(ab&&ab[0]==m.type&&!MB(a.ab))return 
  if(m.haz)return sideOf(d).hz[HK[m.haz]]?0:d.max*.3;
  if(m.scr)return sideOf(a).scr[m.scr]?0:d.max*.25;
  if(m.wx)return W.t==m.wx||W.pr?0:d.max*.2;
+ if(m.ter)return TER.t==m.ter?0:d.max*.2;
  if(m.conf||m.leech)return d.conf||d.leech?0:d.max*.15;
  if(m.st)return d.st||IMMUNE[m.st].some(t=>d.d.types.includes(t))?0:d.hp>d.max*.6?d.max*.3:0;
  return m.self&&a.hp>a.max*.75&&Object.values(a.b).every(v=>v<=0)?d.max*.35:1};
@@ -1090,6 +1122,7 @@ async function eot(){
   if(wt=="sand"&&!T.some(t=>["rock","ground","steel"].includes(t))&&!["sandrush","sandveil","sandforce","overcoat"].includes(ab))ph(m.max/16,"is buffeted by the sandstorm!");
   if(wt=="hail"&&!T.includes("ice")&&!["icebody","snowcloak","slushrush","overcoat"].includes(ab))ph(m.max/16,"is pelted by hail!");
   if(wt=="hail"&&ab=="icebody"||wt=="rain"&&ab=="raindish")heal(s,m.max/16);
+  if(onTer(m,"grassy")&&m.hp<m.max){heal(s,m.max/16);say(`${name(s)}'s HP was restored by the Grassy Terrain.`)}
   if(ab=="dryskin"){if(wt=="rain")heal(s,m.max/8);else if(wt=="sun")ph(m.max/8,"was hurt by the sunlight!")}
   if(m.item=="leftovers")heal(s,m.max/16);
   if(m.item=="blacksludge"){if(T.includes("poison"))heal(s,m.max/16);else ph(m.max/8,"was hurt by Black Sludge!")}
@@ -1112,6 +1145,7 @@ async function eot(){
  for(const s of[P,E]){const m=cur(s);if(m.mega&&m.hp>0&&--m.mega.t<=0)unmega(s)}
  for(const s of[P,E]){const m=cur(s);if(m.hp>0&&!m.mega&&!(m.pcd>0)&&isPrimal(m))await megaEvo(s)} // cooldown over: reverts again
  if(W.t&&W.n<99&&!--W.n){say(`${WN[W.t]} faded.`);W.t=null;info(P);info(E)}
+ if(TER.t&&TER.n<99&&!--TER.n)endTer();
 }
 async function endCheck(){if(PV)return pvEndCheck();const alive=s=>s.team.some(m=>m.hp>0);
  while(!over&&cur(E).hp<=0&&alive(E)&&alive(P))await swap(E,best(E,cur(P)));
@@ -1347,7 +1381,7 @@ for(const k in DIFFS){const b=document.createElement("button");b.textContent=DIF
 try{const sv=localStorage.getItem("diff");setDiff(sv||(localStorage.getItem("easy")=="1"?"easy":"normal"))}catch(e){setDiff("normal")}
 
 /* ---------- precise custom battle setup ---------- */
-let side="me";const teams={me:[],foe:[]},R={mega:true,items:true,bag:true,itemClause:false,sleep:false,flat:0},FLD={wx:"",me:{},foe:{}};
+let side="me";const teams={me:[],foe:[]},R={mega:true,items:true,bag:true,itemClause:false,sleep:false,flat:0},FLD={wx:"",ter:"",me:{},foe:{}};
 const foeManual=()=>$("#foeMode").value=="manual",usedOf=t=>t.reduce((a,p)=>a+cost(p.d),0);
 const ready=()=>{if(mode=="ch")return used()==size()&&picks.length>0;const me=side=="me"?picks:teams.me,fo=side=="foe"?picks:teams.foe;
  return me.length>0&&usedOf(me)==+$("#size").value&&(mode!="pvp"||!rTeamCheck(RL,me,true).length)&&(!foeManual()||(fo.length>0&&usedOf(fo)==+$("#fsize").value))};
@@ -1388,7 +1422,7 @@ function importTeam(txt){const out=[];
  return out}
 function applyField(){if(mode!="custom")return;
  for(const[s,k]of[[P,"me"],[E,"foe"]]){const f=FLD[k];s.hz={sr:+f.sr||0,sp:+f.sp||0,ts:+f.ts||0};s.scr={reflect:f.reflect?5:0,lightscreen:f.lightscreen?5:0}}
- if(FLD.wx)say(WMSG[FLD.wx]);if(FLD.me.sr||FLD.me.sp||FLD.me.ts||FLD.foe.sr||FLD.foe.sp||FLD.foe.ts)say("Hazards are set on the field.")}
+ if(FLD.wx)say(WMSG[FLD.wx]);if(FLD.ter)say(TMSG[FLD.ter]);if(FLD.me.sr||FLD.me.sp||FLD.me.ts||FLD.foe.sr||FLD.foe.sp||FLD.foe.ts)say("Hazards are set on the field.")}
 (function(){const c=$("#cextra");
  c.innerHTML=`<details><summary>Rules</summary><div class="row" id="rules" style="margin:6px 0"></div></details><details><summary>Starting field</summary><div id="fld" style="margin:6px 0"></div></details><details><summary>Import / Export team (Showdown format)</summary><textarea id="io" rows="8" placeholder="Paste a Showdown team here, or press Export" style="width:100%;margin:6px 0;background:#2a2f42;color:#eef;border:1px solid #465;border-radius:8px;padding:8px;font:12px monospace"></textarea><div class="row"><button id="exp">Export active team</button><button id="imp">Import into active team</button></div></details>`;
  const sel=(par,opts,val,fn)=>{const e=document.createElement("select");for(const[v,t]of opts)e.add(new Option(t,v));e.value=val;e.onchange=()=>fn(e.value);par.append(e);return e};
@@ -1396,7 +1430,7 @@ function applyField(){if(mode!="custom")return;
  for(const[k,t]of[["mega","Mega / Z-Moves"],["items","Held items"],["bag","Pouch"],["itemClause","Item Clause"],["sleep","Sleep Clause"]]){const l=document.createElement("label"),i=document.createElement("input");l.style.cssText="display:flex;gap:4px;align-items:center";i.type="checkbox";i.checked=R[k];i.onchange=()=>R[k]=i.checked;l.append(i,t);rl.append(l)}
  sel(rl,[[0,"Levels: as built"],[5,"Flat level 5"],[50,"Flat level 50"],[100,"Flat level 100"]],0,v=>R.flat=+v);
  sel(rl,Object.keys(DIFFS).map(k=>[k,"AI: "+DIFFS[k].label]),DK,setDiff).id="rdiff";
- const fl=$("#fld");sel(fl,[["","No weather"],["rain","Rain"],["sun","Harsh sun"],["sand","Sandstorm"],["hail","Hail"]],"",v=>FLD.wx=v);
+ const fl=$("#fld");sel(fl,[["","No weather"],["rain","Rain"],["sun","Harsh sun"],["sand","Sandstorm"],["hail","Hail"]],"",v=>FLD.wx=v);sel(fl,[["","No terrain"],["electric","Electric Terrain"],["grassy","Grassy Terrain"],["misty","Misty Terrain"],["psychic","Psychic Terrain"]],"",v=>FLD.ter=v);
  for(const[k,t]of[["me","Your side"],["foe","Opponent's side"]]){const r=document.createElement("div"),f=FLD[k];r.className="row";r.style.marginTop="6px";r.append(t+":");
   sel(r,[[0,"No Stealth Rock"],[1,"Stealth Rock"]],0,v=>f.sr=+v);sel(r,[[0,"No Spikes"],[1,"Spikes ×1"],[2,"Spikes ×2"],[3,"Spikes ×3"]],0,v=>f.sp=+v);
   sel(r,[[0,"No Toxic Spikes"],[1,"Toxic Spikes ×1"],[2,"Toxic Spikes ×2"]],0,v=>f.ts=+v);sel(r,[[0,"No Reflect"],[1,"Reflect"]],0,v=>f.reflect=+v);sel(r,[[0,"No Light Screen"],[1,"Light Screen"]],0,v=>f.lightscreen=+v);fl.append(r)}
@@ -1596,7 +1630,7 @@ function mpOnRoomMsg(m){
 const TOKR=/[\u0001-\u0008]/g;  // viewer-relative words in log lines: 1/2 = name prefixes, 3/4 = "Go"/"Foe sent out", 5/6 = win/lose, 7/8 = gave up
 function tok(t,host){const H=host;return t.replace(TOKR,c=>({"\u0001":H?"":"The foe's ","\u0002":H?"The foe's ":"","\u0003":H?"Go":"Foe sent out","\u0004":H?"Foe sent out":"Go","\u0005":H?"You win!":"You lost!","\u0006":H?"You lost!":"You win!","\u0007":H?"You gave up the battle.":"The foe gave up the battle.","\u0008":H?"The foe gave up the battle.":"You gave up the battle."})[c])}
 const pvSend=o=>{if(PV&&PV.ws&&PV.ws.readyState==1)PV.ws.send(JSON.stringify({t:"m",d:o}))},pvEmit=pvSend;
-const pvSnap=()=>JSON.stringify({p:P,e:E,W:{t:W.t,n:W.n===Infinity?-1:W.n},over});
+const pvSnap=()=>JSON.stringify({p:P,e:E,W:{t:W.t,n:W.n===Infinity?-1:W.n},T:{t:TER.t,n:TER.n===Infinity?-1:TER.n},over});
 let clsObs=null;const clsLast={};
 function pvWatch(on){if(clsObs){clsObs.disconnect();clsObs=null}if(!on)return;
  clsObs=new MutationObserver(()=>{for(const n of[1,2]){const c=$("#m"+n).className;if(clsLast[n]!==c){clsLast[n]=c;pvSend({t:"cls",n,c})}}});
@@ -1640,7 +1674,7 @@ async function pvStartHost(txt){
  P=mkSide(pvClean(lvl(picks.map(p=>({...p,moves:[...p.moves]})))),"\u0001");E=mkSide(pvClean(lvl(foeT)),"\u0002");P.bag=[...PV_BAG];E.bag=[...PV_BAG];
  await pvBegin()}
 async function pvBegin(){
- over=false;busy=true;W={t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;PV.phase="";
+ over=false;busy=true;W={t:null,n:0};TER={t:null,n:0};menu="main";megaSel=zSel=false;bagSel=null;PV.phase="";
  $("#log").innerHTML="";for(const x of["#home","#setup","#chpanel","#again","#mp"])$(x).classList.add("hide");$("#battle").classList.remove("hide");
  pvSend({t:"start"});pvWatch(true);
  drawMon(P,1);drawMon(E,2);say(`📍 <i>${setEnv()}</i>`);startMusic(themeFor());
@@ -1705,7 +1739,7 @@ function pvConnLost(){if(over)return;over=true;busy=false;stopMusic();say("<b>Co
 function pvEnd(msg){over=true;say(`<b>${msg}</b>`);stopMusic();$("#again").classList.remove("hide");$("#battle").classList.remove("hide");$("#mp").classList.add("hide")}
 /* ---- guest side: a mirrored view of the host's battle ---- */
 function pvOnGuest(d){if(PV.dead)return;
- if(d.t=="start"){$("#status").classList.add("hide");over=false;busy=true;menu="main";W={t:null,n:0};P=E=null;$("#log").innerHTML="";
+ if(d.t=="start"){$("#status").classList.add("hide");over=false;busy=true;menu="main";W={t:null,n:0};TER={t:null,n:0};P=E=null;$("#log").innerHTML="";
   for(const x of["#home","#setup","#chpanel","#again","#mp"])$(x).classList.add("hide");$("#battle").classList.remove("hide");$("#moves").innerHTML=$("#switches").innerHTML=$("#bagmsg").innerHTML="";startMusic(themeFor())}
  else if(d.t=="env")setEnv(d.i,d.sd);
  else if(d.t=="say"){const l=$("#log");l.insertAdjacentHTML("beforeend",`<div>${tok(d.h,false)}</div>`);l.scrollTop=l.scrollHeight}
@@ -1718,7 +1752,7 @@ function pvOnGuest(d){if(PV.dead)return;
 function pvApplyState(m){
  if(PV.dead)return;const s=JSON.parse(m.s);
  if(!PV.vfy){PV.vfy=true;const why=pvVerify(s);if(why){PV.dead=true;pvEnd("Match cancelled: "+why+".");pvReport(-1);return}}
- P=s.e;E=s.p;P.who="";E.who="The foe's ";W={t:s.W.t,n:s.W.n<0?Infinity:s.W.n};over=!!s.over;megaSel=zSel=false;bagSel=null;menu="main";
+ P=s.e;E=s.p;P.who="";E.who="The foe's ";W={t:s.W.t,n:s.W.n<0?Infinity:s.W.n};TER=s.T?{t:s.T.t,n:s.T.n<0?Infinity:s.T.n}:{t:null,n:0};over=!!s.over;megaSel=zSel=false;bagSel=null;menu="main";
  busy=!(m.ask=="move"||m.ask=="switch");controls();if(m.ask=="wait")pvWaitNote()}
 function pvGuestOver(w,local,msg){
  if(over&&!local)return;if(local&&over)return;
