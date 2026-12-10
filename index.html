@@ -371,7 +371,7 @@ const data=(f,key,n=0)=>dataOnce(f,key).catch(e=>{if(n>=3)throw e;return new Pro
 const FORMES=/^(Alola|Attack|Defense|Speed|Sandy|Trash|Heat|Wash|Frost|Fan|Mow|Origin|Sky|Therian|Black|White|Resolute|Pirouette|Blade|Ash|10%|Complete|Unbound|Pom-Pom|Pa'u|Sensu|Midnight|Dusk|Dusk-Mane|Dawn-Wings|Ultra|F)$/;
 /* ★ THE ONE SWITCH ★  7 = the classic Gen 7 game (unchanged).  8 = adds Galar + Hisui (Sword/Shield, Legends Arceus).  9 = adds Paldea too.
    Everything below is derived from it: dex numbers, moves, learnsets, the Gen picker and the match-rule menus. */
-const MAX_GEN=7;
+const MAX_GEN=9;
 const GEN_END=[151,251,386,493,649,721,809,905,1025],NUMCAP=GEN_END[MAX_GEN-1],MOVECAP={7:742,8:826,9:919}[MAX_GEN];
 const genOf=n=>GEN_END.findIndex(x=>n<=x)+1;
 // extra battle formes that arrive with Gen 8 / Gen 9 (battle-only changes like Gigantamax, Eternamax, Terastal, Hero, Gulping, Hangry, Noice stay out)
@@ -402,7 +402,7 @@ function buildItems(dex,items){ // Mega/Primal formes + the real item list from 
  const nu=dex.necrozmaultra;if(nu){ITEMS.ultranecroziumz=["Ultranecrozium Z","","Necrozma fusions"];IMPL.add("ultranecroziumz");
   const b=nu.baseStats,ud={id:"necrozmaultra",n:nu.name,num:800,forme:"Ultra",types:nu.types.map(t=>t.toLowerCase()),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:true,abs:Object.values(nu.abilities||{}),sprite:"necrozma-ultra"};
   for(const u of["necrozmaduskmane","necrozmadawnwings"])MEGA[u]=[{item:"ultranecroziumz",dex:ud}]}
- for(const id in items){const it=items[id];if(ITEMS[id]||!it.name||it.gen>7||it.zMove||it.isPokeball||it.isNonstandard=="CAP")continue;ITEMS[id]=[it.name]}}
+ for(const id in items){const it=items[id];if(ITEMS[id]||!it.name||it.gen>(MAX_GEN>=9&&id=="boosterenergy"?9:7)||it.zMove||it.isPokeball||it.isNonstandard=="CAP")continue;ITEMS[id]=[it.name]}}
 function itemSel(row,val,fn,ok){const s=document.createElement("select"),g1=document.createElement("optgroup"),g2=document.createElement("optgroup");g1.label="Has battle effect";g2.label="No battle effect";
  s.add(new Option("(no item)",""));
  for(const i of Object.keys(ITEMS).filter(i=>i&&(!ok||ok(i)||i==val)).sort((a,b)=>ITEMS[a][0].localeCompare(ITEMS[b][0]))){const x=ITEMS[i];(IMPL.has(i)?g1:g2).append(new Option(x[0]+(x[2]?" ("+x[2]+")":""),i))}
@@ -617,7 +617,7 @@ const mkSide=(t,who)=>({team:t.map(make),i:0,who,hz:{sr:0,sp:0,ts:0},scr:{reflec
 /* ---------- battle music ---------- */
 // Put the mp3 files in this folder (relative to this html file). "" = same folder as the html, e.g. use "music/" for a subfolder.
 const MUSIC_DIR="";
-const MUSIC={normal:"normalbattle.mp3",mega:"mega.mp3",primal:"primal.mp3",ultra:"ultrabeastboss.mp3"};
+const MUSIC={normal:"normalbattle.mp3",mega:"mega.mp3",primal:"primal.mp3",ultra:"ultrabeastboss.mp3",paradox:"paradoxboss.mp3"};
 // Generic legendary theme per region (by the boss's generation). Used when a legendary has no dedicated file, or its dedicated file is missing.
 const GENERIC_MUSIC=[null,"generickanto.mp3","genericjohto.mp3","generichoenn.mp3","genericsinnoh.mp3","genericunova.mp3","generickalos.mp3","genericalola.mp3","genericgalar.mp3","genericpaldea.mp3"]; // index = generation 1-9 (a missing file just falls through to normalbattle.mp3)
 // Boss themes, one file per theme. Legendaries that share a theme in the games share a file (e.g. reshiramzekromboss.mp3).
@@ -629,10 +629,14 @@ const BOSS_MUSIC={};
  ["dialga palkia","dialgapalkiaboss"],["uxie mesprit azelf","uxiemespritazelfboss"],["giratina","giratinaboss"],["arceus","arceusboss"],
  ["reshiram zekrom","reshiramzekromboss"],["kyurem","kyuremboss"],["kyuremblack kyuremwhite","kyuremfusionboss"],
  ["xerneas yveltal zygarde","xerneasyveltalzygardeboss"],
- ["tapukoko tapulele tapubulu tapufini","tapuboss"],["solgaleo lunala necrozma","solgaleolunalanecrozmaboss"],["necrozmaduskmane necrozmadawnwings","necrozmafusionboss"],["necrozmaultra","ultranecrozmaboss"]
+ ["tapukoko tapulele tapubulu tapufini","tapuboss"],["solgaleo lunala necrozma","solgaleolunalanecrozmaboss"],["necrozmaduskmane necrozmadawnwings","necrozmafusionboss"],["necrozmaultra","ultranecrozmaboss"],
+ // Gen 8 (Galar / Crown Tundra)
+ ["zacian zamazenta zaciancrowned zamazentacrowned","zacianzamazentaboss"],["eternatus","eternatusboss"],["calyrex calyrexice calyrexshadow","calyrexboss"],["glastrier spectrier","glastrierspectrierboss"],["regieleki regidrago","regirockregiceregisteelboss"],
+ // Gen 9 (Paldea / Kitakami / Blueberry)
+ ["koraidon miraidon","koraidonmiraidonboss"],["wochien chienpao tinglu chiyu","treasuresofruinboss"],["okidogi munkidori fezandipiti","loyalthreeboss"],["pecharunt","pecharuntboss"]
 ].forEach(([ids,f])=>ids.split(" ").forEach(id=>BOSS_MUSIC[id]=f+".mp3"));
 // if a fusion/ultra theme file is missing, fall back along this chain before the generic themes
-const BOSS_FALLBACK={kyuremblack:"kyurem",kyuremwhite:"kyurem",necrozmaduskmane:"necrozma",necrozmadawnwings:"necrozma",necrozmaultra:"necrozmaduskmane"};
+const BOSS_FALLBACK={kyuremblack:"kyurem",kyuremwhite:"kyurem",necrozmaduskmane:"necrozma",necrozmadawnwings:"necrozma",necrozmaultra:"necrozmaduskmane",zaciancrowned:"zacian",zamazentacrowned:"zamazenta",calyrexice:"calyrex",calyrexshadow:"calyrex"};
 const VOL=.45,bgm=new Audio();bgm.loop=true;bgm.preload="auto";bgm.volume=VOL;
 let bgmWant=false,fadeId=0,muted=false;try{muted=localStorage.getItem("bsMuted")=="1"}catch(e){}
 bgm.muted=muted;
@@ -646,8 +650,9 @@ function themeFor(){ // which file(s) to try, best first
    if(BOSS_MUSIC[d.id])q.push(BOSS_MUSIC[d.id]);
    for(let fb=BOSS_FALLBACK[d.id];fb;fb=BOSS_FALLBACK[fb])q.push(BOSS_MUSIC[fb]);
    if((d.tags||[]).includes("Ultra Beast"))q.push(MUSIC.ultra);
+   if((d.tags||[]).includes("Paradox"))q.push(MUSIC.paradox);
    if(GENERIC_MUSIC[d.gen])q.push(GENERIC_MUSIC[d.gen])}}
- q.push(MUSIC.normal);return q}
+ q.push(MUSIC.normal);return q.filter(Boolean)}
 function startMusic(files){
  fadeId++;bgmWant=true;bgm.volume=VOL;const q=[...files];
  const id=fadeId;
@@ -1285,6 +1290,8 @@ let mode="custom",CH=null;
 const ROUTE="fight fight shop fight fight shop fight fight shop boss".split(" ");
 const TN=["Youngster Joey","Lass Haley","Hiker Dale","Ace Trainer Rin","Veteran Gus","Elite Trainer Vera"];
 const isLeg=d=>(d.tags||[]).some(t=>/Legendary|Mythical|Ultra Beast|Paradox/.test(t));
+// Zacian/Zamazenta only ever appear as their Crowned formes. Gen 8 battle formes that can also be challenge bosses (base legendaries and Paradox Pokémon qualify through their tags)
+const BOSSF=new Set(MAX_GEN>=8?["zaciancrowned","zamazentacrowned","calyrexice","calyrexshadow","urshifurapidstrike"]:[]);
 const PRICE={potion:150,superpotion:350,hyperpotion:700,maxpotion:1200,fullrestore:1800,freshwater:200,sodapop:250,lemonade:300,moomoomilk:350,berryjuice:100,sweetheart:100,energypowder:200,energyroot:500,antidote:100,parlyzheal:100,awakening:100,burnheal:100,iceheal:100,fullheal:300,revive:1500,maxrevive:3000,revivalherb:2000,xattack:350,xdefense:350,xspatk:350,xspdef:350,xspeed:350,direhit:300,oranberry:120,sitrusberry:400,lumberry:350,cheriberry:150,chestoberry:150,pechaberry:150,rawstberry:150,aspearberry:150,persimberry:150};
 function showSetup(m){teams[side]=picks;side="me";picks=teams.me;mode=m;$("#home").classList.add("hide");$("#setup").classList.remove("hide");
  $("#setupTitle").textContent=m=="ch"?"Challenge: pick your team of 3 (no legendaries)":"Custom Battle";
@@ -1299,7 +1306,7 @@ const threat=d=>{let a=0,b=0;for(const m of P.team){a+=Math.max(...d.types.map(t
 const wpick=(arr,k,f=x=>x)=>{const w=arr.map(x=>Math.exp(k*threat(f(x)))*(.6+Math.random()*.8)),t=w.reduce((a,b)=>a+b);let r=Math.random()*t;for(let i=0;i<arr.length;i++)if((r-=w[i])<=0)return arr[i];return arr[arr.length-1]};
 function foePlan(){
  if(ROUTE[CH.step]=="boss"){ // Legendary / Ultra Beast / Mythical, or a Mega/Primal
-  let p;const legs=DEX.filter(d=>(isLeg(d)&&!d.forme||fusion(d))&&bst(d)>=500&&viable(d)),ms=Object.values(MEGA).flat().filter(e=>e.dex.forme!="Ultra");
+  let p;const legs=DEX.filter(d=>(isLeg(d)&&!d.forme&&d.id!="zacian"&&d.id!="zamazenta"||fusion(d)||BOSSF.has(d.id))&&bst(d)>=500&&viable(d)),ms=Object.values(MEGA).flat().filter(e=>e.dex.forme!="Ultra");
   if(ms.length&&(!legs.length||rnd(3)==0)){const e=wpick(ms,1.5,x=>x.dex);p={d:e.dex,moves:autoMoves(e.dex),ab:e.dex.abs[0]||"",item:""}} // bosses hold no item: no Leftovers, no berry, no Focus Sash
   else{const ult=MEGA.necrozmaduskmane?.[0]?.dex;p=newPick(wpick(ult?[...legs,ult]:legs,1.5));p.item=""}
   return[p]}
@@ -1319,7 +1326,9 @@ const MSL=["HP","Atk","Def","Sp. Atk","Sp. Def","Speed"],MBUF=[.06,.03],MDEB=[-.
 let MARKS={},MARKEQ="";
 try{MARKS=JSON.parse(localStorage.getItem("pb_marks")||"{}")||{};MARKEQ=localStorage.getItem("pb_mark_eq")||""}catch(e){MARKS={}}
 const marksSave=()=>{try{localStorage.setItem("pb_marks",JSON.stringify(MARKS));localStorage.setItem("pb_mark_eq",MARKEQ)}catch(e){}};
-function markLabel(d){ // "Azelf", "Mega Rayquaza", "Mega Charizard X", "Primal Kyogre", "Ultra Necrozma", "Black Kyurem"...
+const MARKNAME={calyrexice:"Ice Rider Calyrex",calyrexshadow:"Shadow Rider Calyrex",urshifurapidstrike:"Rapid Strike Urshifu",urshifu:"Single Strike Urshifu",enamorus:"Incarnate Enamorus"};
+function markLabel(d){
+ if(MARKNAME[d.id])return MARKNAME[d.id]; // "Azelf", "Mega Rayquaza", "Mega Charizard X", "Primal Kyogre", "Ultra Necrozma", "Black Kyurem"...
  const f=d.forme||"",base=f&&d.n.endsWith("-"+f)?d.n.slice(0,-(f.length+1)):d.n;
  if(!f)return base;
  if(f=="Primal"||f=="Ultra")return`${f} ${base}`;
