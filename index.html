@@ -481,13 +481,14 @@ const eff2=(a,d)=>d.reduce((m,t)=>m*(t=="flying"&&eff(a,["flying"])>1&&dsOn()?1:
 const eff=(a,d)=>d.reduce((m,t)=>{const[s,w,z]=CHART[a].split?[]:CHART[a].map(x=>x.split(" "));return m*(z.includes(t)?0:s.includes(t)?2:w.includes(t)?.5:1)},1);
 const g5t=p=>p.types.map(t=>t.toLowerCase());
 const HOST=".",M={};
-const DATA=HOST=="."?"./datamon":HOST+"/data"; // local copy lives in ./datamon, remote data lives at /data
+const DATA=HOST=="."?"./datamon":HOST+"/data"; // Local bundled data lives beside index.html in ./datamon.
 let DEX=[],LEARN,RAW;
 const toID=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");
-function viaScript(url,key){return new Promise((ok,no)=>{window.exports=window.exports||{};const s=document.createElement("script");s.src=url;s.onload=()=>window.exports[key]?ok(window.exports[key]):no(Error("bad data: "+url));s.onerror=()=>no(Error("could not load "+url));document.head.append(s)})}
-const dataOnce=(f,key)=>fetch(`${DATA}/${f}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>viaScript(`${DATA}/${f}.js`,key));
-// silent retry: up to 3 more tries, waiting 1s, 2s, then 4s; only the last failure is shown
-const data=(f,key,n=0)=>dataOnce(f,key).catch(e=>{if(n>=3)throw e;return new Promise(ok=>setTimeout(ok,1000<<n)).then(()=>data(f,key,n+1))});
+function viaScript(url,key){return new Promise((ok,no)=>{window.exports=window.exports||{};const s=document.createElement("script");let settled=false;const timer=setTimeout(()=>finish(Error("timed out loading local data file "+url)),15000);function finish(err){if(settled)return;settled=true;clearTimeout(timer);s.onload=s.onerror=null;if(err){s.remove();no(err)}else ok(window.exports[key])}s.src=url;s.onload=()=>window.exports[key]?finish():finish(Error("missing data export "+key+" in "+url));s.onerror=()=>finish(Error("could not load local data file "+url));document.head.append(s)})}
+const dataOnce=(f,key)=>fetch(`${DATA}/${f}.json`).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status} loading ${DATA}/${f}.json`);return r.json()}).catch(()=>viaScript(`${DATA}/${f}.js`,key));
+// Prefer the local datamon JSON files; fall back to the matching local JS exports.
+// Retry briefly, then report the exact missing local file instead of hanging.
+const data=(f,key,n=0)=>dataOnce(f,key).catch(e=>{if(n>=2)throw e;return new Promise(ok=>setTimeout(ok,700<<n)).then(()=>data(f,key,n+1))});
 const FORMES=/^(Alola|Attack|Defense|Speed|Sandy|Trash|Heat|Wash|Frost|Fan|Mow|Origin|Sky|Therian|Black|White|Resolute|Pirouette|Blade|Ash|10%|Complete|Unbound|Pom-Pom|Pa'u|Sensu|Midnight|Dusk|Dusk-Mane|Dawn-Wings|Ultra|F)$/;
 /* ★ THE ONE SWITCH ★  7 = the classic Gen 7 game (unchanged).  8 = adds Galar + Hisui (Sword/Shield, Legends Arceus).  9 = adds Paldea too.
    Everything below is derived from it: dex numbers, moves, learnsets, the Gen picker and the match-rule menus. */
@@ -601,7 +602,7 @@ async function load(){
   if(PB_LANG!=="en")await pbSetLanguage(PB_LANG);
   for(let g=1;g<=MAX_GEN;g++)$("#gen").add(new Option("Gen "+g,g));
   $("#status").classList.add("hide");roster();teamUI();
- }catch(e){$("#status").innerHTML=`Couldn't load Showdown data (${e.message}). Check your connection or filter. <button onclick="location.reload()">Retry</button>`}
+  }catch(e){$("#status").innerHTML=`Couldn't load Pokémon Showdown data (${String(e.message||e).replace(/[<>]/g,"")}). Check your connection, then retry. <button onclick="location.reload()">Retry</button>`}
 }
 const MG=MAX_GEN>=8?"9":"7",REGIONAL=/^(Alola|Galar|Hisui|Paldea)/;
 function pool(d){
