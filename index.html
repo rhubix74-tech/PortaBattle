@@ -553,13 +553,31 @@ const eff2=(a,d)=>d.reduce((m,t)=>m*(t=="flying"&&eff(a,["flying"])>1&&dsOn()?1:
 const eff=(a,d)=>d.reduce((m,t)=>{const[s,w,z]=CHART[a].split?[]:CHART[a].map(x=>x.split(" "));return m*(z.includes(t)?0:s.includes(t)?2:w.includes(t)?.5:1)},1);
 const g5t=p=>p.types.map(t=>t.toLowerCase());
 const HOST=".",M={};
-const DATA=HOST=="."?"./datamon":HOST+"/data"; // Local bundled data lives beside index.html in ./datamon.
+// Resolve the data folder from the actual page URL first. On GitHub Pages, also
+// try this repository's root path, then the public raw JSON as a last resort.
+const DATA_ROOTS=(()=>{
+ const roots=[],add=u=>{if(u&&!roots.includes(u))roots.push(u)};
+ try{add(new URL(HOST==="."?"./datamon/":HOST+"/data/",document.baseURI).href)}catch(e){}
+ try{if(location.hostname==="rhubix74-tech.github.io")add(new URL("/PortaBattle/datamon/",location.origin).href)}catch(e){}
+ add("https://raw.githubusercontent.com/rhubix74-tech/PortaBattle/main/datamon/");
+ return roots;
+})();
+const DATA=DATA_ROOTS[0]||"./datamon/";
 let DEX=[],LEARN,RAW;
 const toID=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");
-function viaScript(url,key){return new Promise((ok,no)=>{window.exports=window.exports||{};const s=document.createElement("script");let settled=false;const timer=setTimeout(()=>finish(Error("timed out loading local data file "+url)),15000);function finish(err){if(settled)return;settled=true;clearTimeout(timer);s.onload=s.onerror=null;if(err){s.remove();no(err)}else ok(window.exports[key])}s.src=url;s.onload=()=>window.exports[key]?finish():finish(Error("missing data export "+key+" in "+url));s.onerror=()=>finish(Error("could not load local data file "+url));document.head.append(s)})}
-const dataOnce=(f,key)=>fetch(`${DATA}/${f}.json`).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status} loading ${DATA}/${f}.json`);return r.json()}).catch(()=>viaScript(`${DATA}/${f}.js`,key));
-// Prefer the local datamon JSON files; fall back to the matching local JS exports.
-// Retry briefly, then report the exact missing local file instead of hanging.
+async function dataOnce(f,key){
+ const failures=[];
+ for(const root of DATA_ROOTS){
+  const url=new URL(`${f}.json`,root).href;
+  try{
+   const r=await fetch(url,{cache:"no-cache"});
+   if(!r.ok){failures.push(`${url} (HTTP ${r.status})`);continue}
+   return await r.json();
+  }catch(e){failures.push(`${url} (${e.message||e})`)}
+ }
+ throw Error(`could not load ${f}.json. Tried: ${failures.join(" | ")}`);
+}
+// Retry briefly for GitHub Pages/CDN propagation, then report the JSON URLs tried.
 const data=(f,key,n=0)=>dataOnce(f,key).catch(e=>{if(n>=2)throw e;return new Promise(ok=>setTimeout(ok,700<<n)).then(()=>data(f,key,n+1))});
 const FORMES=/^(Alola|Attack|Defense|Speed|Sandy|Trash|Heat|Wash|Frost|Fan|Mow|Origin|Sky|Therian|Black|White|Resolute|Pirouette|Blade|Ash|10%|Complete|Unbound|Pom-Pom|Pa'u|Sensu|Midnight|Dusk|Dusk-Mane|Dawn-Wings|Ultra|F)$/;
 /* ★ THE ONE SWITCH ★  7 = the classic Gen 7 game (unchanged).  8 = adds Galar + Hisui (Sword/Shield, Legends Arceus).  9 = adds Paldea too.
