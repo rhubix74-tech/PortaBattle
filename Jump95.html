@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jump95</title>
+<meta name="claude:search" content="Jump95 is a browser platformer set on a 1990s style desktop, starring a floppy disk hero called Softdiskman. Clear short levels that each have their own gimmick: draggable pop-ups, a paint program, a recycle bin and more.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{background:#008080;height:100vh;height:100dvh;overflow:hidden;font:12px "MS Sans Serif","Microsoft Sans Serif",Tahoma,Geneva,sans-serif;color:#000}
+.raised,button{background:silver;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
+.sunken{box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
+button{border:0;font:inherit;color:#000;padding:4px 12px;min-height:23px;cursor:default}
+button:active,button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey}
+.win{position:absolute;padding:3px;display:flex;flex-direction:column}
+.tb{background:linear-gradient(90deg,navy,#1084d0);color:#fff;font-weight:700;display:flex;align-items:center;gap:4px;padding:2px 2px 2px 4px;height:20px;flex:none}
+.tb span{flex:1;white-space:nowrap;overflow:hidden}
+.tb button{width:16px;height:14px;min-height:0;padding:0;font:700 10px/12px Tahoma,sans-serif}
+.menu{display:flex;gap:2px;padding:2px 0;flex:none}
+.menu button{background:none;box-shadow:none;padding:2px 7px;min-height:0}
+.menu button:hover{background:navy;color:#fff}
+.status{display:flex;gap:2px;margin-top:2px;flex:none}
+.status div{padding:3px 6px;white-space:nowrap;overflow:hidden}
+.status .grow{flex:1;text-overflow:ellipsis}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#icons{position:absolute;left:6px;top:8px;display:flex;flex-direction:column;gap:14px}
+.icon{width:72px;text-align:center;color:#fff;background:none;box-shadow:none;padding:0}
+.icon:active{box-shadow:none}
+.icon svg{display:block;margin:0 auto 3px;width:32px;height:32px;shape-rendering:crispEdges}
+.icon:focus span{background:navy;outline:1px dotted #ff0}
+#game{width:min(960px,96vw,calc((100dvh - 150px)*1.7778));left:50%;top:calc(50% - 16px);transform:translate(-50%,-50%)}
+canvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;background:#fff;image-rendering:pixelated}
+.well{padding:2px}
+@media(min-width:701px){#game{width:min(960px,calc(100vw - 180px),calc((100dvh - 150px)*1.7778))}}
+@media(max-width:700px){#icons{display:none}#game{width:98vw;top:40%}}
+</style>
+<div id="icons">
+<button class="icon" data-act="levels"><svg viewBox="0 0 16 16"><path fill="#ffd75e" stroke="#000" d="M1.5 3.5h5l1 2h7v8h-13z"/></svg><span>My Levels</span></button>
+<button class="icon" data-act="play"><svg viewBox="0 0 16 16"><path fill="#1c2f8c" stroke="#000" d="M2.5 1.5h10l1 1v11h-11z"/><path fill="silver" d="M5 2h6v4H5z"/><path fill="#fff" d="M4 8h8v5H4z"/></svg><span>Jump95</span></button>
+<button class="icon" data-act="help"><svg viewBox="0 0 16 16"><path fill="#fff" stroke="#000" d="M3.5 1.5h7l3 3v10h-10z"/><path stroke="navy" d="M5 6.5h6M5 8.5h6M5 10.5h4"/></svg><span>Readme.txt</span></button>
+</div>
+
+<div class="win raised" id="game">
+<div class="tb"><span id="title">Jump95</span><button data-act="min" aria-label="Minimize">_</button><button data-act="max" aria-label="Full screen">□</button><button data-act="min" aria-label="Close">×</button></div>
+<div class="menu"><button data-act="restart">Restart</button><button data-act="levels">Levels</button><button data-act="skip">Skip</button><button data-act="help">Help</button></div>
+<div class="well sunken"><canvas id="c" width="640" height="360"></canvas></div>
+<div class="status"><div class="sunken grow" id="hint"></div><div class="sunken" id="deaths">Crashes: 0</div><div class="sunken" id="time">0.0s</div></div>
+</div>
+
+<style>
+.dlg{width:min(380px,94vw);left:50%;top:45%;transform:translate(-50%,-50%);z-index:5}
+.dlg .body{padding:12px;line-height:1.5}
+.dlg .btns{display:flex;justify-content:center;gap:8px;padding:4px 0 8px}
+.dlg .btns button{min-width:75px}
+#files{background:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;max-height:55dvh;overflow:auto;margin-top:3px}
+#files button{background:none;box-shadow:none;padding:4px 0;font-size:11px;overflow:hidden}
+#files button:hover,#files button:focus{background:#000080;color:#fff}
+#files b{display:block;font-size:22px;line-height:28px}
+</style>
+<div class="win raised dlg" id="dlg" hidden>
+<div class="tb"><span id="dtitle"></span><button data-act="close" aria-label="Close">×</button></div>
+<div class="body" id="dbody"></div>
+<div class="btns"><button id="ok" data-act="close">OK</button></div>
+</div>
+<div class="win raised dlg" id="lv" hidden>
+<div class="tb"><span>C:\JUMP95\LEVELS</span><button data-act="close" aria-label="Close">×</button></div>
+<div id="files" class="sunken"></div>
+<div class="status"><div class="sunken grow" id="count"></div></div>
+</div>
+
+<style>
+#bar{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;gap:4px;padding:4px 2px 2px;z-index:8;box-shadow:inset 0 1px #dfdfdf,inset 0 2px #fff}
+#bar button{font-weight:700;display:flex;align-items:center;gap:4px;padding:0 6px}
+#task{width:150px;justify-content:flex-start}
+#clock{margin-left:auto;padding:5px 10px}
+#start{position:absolute;bottom:28px;left:2px;z-index:9;display:flex;padding:3px}
+#start i{writing-mode:vertical-rl;transform:rotate(180deg);background:linear-gradient(navy,#1084d0);color:#fff;font:700 18px Arial,sans-serif;padding:6px 2px}
+#start div{display:flex;flex-direction:column;width:150px}
+#start button{background:none;box-shadow:none;text-align:left;padding:8px 10px}
+#start button:hover{background:navy;color:#fff}
+#touch{position:absolute;left:8px;right:8px;bottom:40px;display:none;justify-content:space-between;z-index:4}
+#touch button{width:64px;height:56px;font-size:22px;touch-action:none}
+@media(pointer:coarse){#touch{display:flex}}
+</style>
+<div id="touch"><div><button data-key="l">◀</button> <button data-key="r">▶</button></div><button data-key="j">▲</button></div>
+<div id="start" class="raised" hidden><i>Jump95</i><div><button data-act="play">Continue</button><button data-act="levels">Levels</button><button data-act="help">Help</button><button data-act="reset">Erase progress</button></div></div>
+<div id="bar" class="raised"><button id="sb" data-act="start"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="#1c2f8c" d="M1 1h13l1 1v13H1z"/><path fill="silver" d="M4 1h8v5H4z"/><path fill="#fff" d="M3 8h10v7H3z"/></svg>Start</button><button id="task" data-act="task" class="on">Jump95</button><div id="clock" class="sunken"></div></div>
+
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+g.imageSmoothingEnabled=false;
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const R=(x,y,w,h,o)=>Object.assign({x,y,w,h},o);
+const inside=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+function box(x,y,w,h,down,fill='#c0c0c0'){
+  g.fillStyle=down?'#000':'#fff';g.fillRect(x,y,w,h);
+  g.fillStyle=down?'#fff':'#000';g.fillRect(x+1,y+1,w-1,h-1);
+  g.fillStyle='#808080';g.fillRect(x+1,y+1,w-2,h-2);
+  g.fillStyle=fill;g.fillRect(x+1,y+1,w-3,h-3);
+}
+function text(s,x,y,c='#000',size=11,align='left',bold){
+  g.fillStyle=c;g.font=(bold?'bold ':'')+size+'px "MS Sans Serif",Tahoma,sans-serif';g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);
+}
+function popup(r,title,msg){
+  box(r.x,r.y,r.w,r.h);
+  g.fillStyle='#000080';g.fillRect(r.x+3,r.y+3,r.w-6,11);
+  text(title,r.x+5,r.y+9,'#fff',9,'left',true);
+  if(msg)text(msg,r.x+r.w/2,r.y+(r.h+13)/2,'#000',9,'center');
+}
+
+/* ---------- levels ---------- */
+const floor=(x,w)=>R(x,320,w,40);
+const L=[
+{n:'welcome',h:'Arrows or WASD to move, Space to jump. Reach the EXIT.',s:[40,294],e:[580,284],
+ make:()=>({solids:[floor(0,250),floor(320,320),R(420,280,60,40)]})},
+{n:'drag_me',h:'That gap is too wide. Pop-ups can be dragged with the mouse.',s:[40,294],e:[580,284],
+ make:()=>({solids:[floor(0,200),floor(440,200)],drag:[R(265,70,110,40,{t:'Reminder'})]})},
+{n:'resize',h:'Grab the corner grip and stretch the window.',s:[40,294],e:[580,284],
+ make(){const w=R(200,300,60,34,{t:'Untitled'});return{solids:[floor(0,200),floor(440,200),w],grow:w}}},
+{n:'error',h:'Click anywhere to cause an error. Only three fit in memory.',s:[40,294],e:[590,74],
+ make:()=>({solids:[floor(0,640),R(520,110,120,210)],errors:[]})},
+{n:'paint',h:'Draw your own floor with the mouse. Watch your ink.',s:[40,294],e:[580,284],
+ make:()=>({solids:[floor(0,170),floor(470,170)],paint:[],ink:380})},
+{n:'recycle',h:'Drag the infected files into the Recycle Bin.',s:[40,294],e:[590,284],
+ make:()=>({solids:[floor(0,640),R(0,0,640,170)],bin:R(20,190,40,44),
+  files:[200,330,460].map((x,i)=>R(x,170,34,150,{t:['VIRUS.EXE','WORM.BAT','BUG.DLL'][i]}))})},
+{n:'scroll',h:'The scrollbar moves the lift.',s:[40,294],e:[580,84],
+ make(){const lift=R(330,306,90,14);return{solids:[floor(0,640),lift,R(430,120,210,200)],lift,bar:R(12,60,16,220),v:1}}},
+{n:'dialup',h:'56k connection: your keys arrive late.',s:[30,294],e:[595,284],lag:.28,
+ make:()=>({solids:[floor(0,190),floor(250,140),floor(450,190)],spikes:[R(190,350,60,10),R(390,350,60,10)]})},
+{n:'defrag',h:'The disk is reorganizing. Time your jumps.',s:[30,294],e:[595,284],
+ make:()=>({solids:[floor(0,120),floor(520,120)],blink:[[160,0],[260,1.2],[360,0],[450,1.2]].map(([x,o])=>R(x,300,60,16,{o}))})},
+{n:'safe_mode',h:'Low gravity. Let go of jump early to stay under the spikes.',s:[30,294],e:[595,284],grav:500,jump:360,
+ make:()=>({solids:[floor(0,180),floor(280,100),floor(500,140)],spikes:[R(200,0,60,170),R(410,0,60,170)]})},
+{n:'shut_down',h:'It is now safe to turn off your exit. If you can catch it.',s:[30,294],e:[580,284],run:[[30,154],[560,84]],
+ make:()=>({solids:[floor(0,640),R(150,255,80,14),R(0,190,100,14),R(180,140,70,14),R(360,130,80,14),R(520,120,120,14)]})},
+{n:'bsod',h:'FATAL EXCEPTION. You can only see near yourself and your mouse.',s:[30,294],e:[595,284],dark:true,
+ make:()=>({solids:[floor(0,120),R(180,290,60,14),R(300,250,60,14),R(420,270,60,14),floor(530,110)],spikes:[R(120,350,410,10)]})},
+];
+
+/* ---------- state ---------- */
+let cur=0,lv,s,p,deaths=0,time=0,T=0,won=false,paused=false,done={};
+try{done=JSON.parse(localStorage.getItem('jump95')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('jump95',JSON.stringify(done))}catch(e){}};
+const keys={l:false,r:false,j:false},queue=[];
+let inp={l:false,r:false,j:false},mouse={x:-99,y:-99},grab=null;
+
+function load(i,retry){
+  cur=(i+L.length)%L.length;lv=L[cur];s=lv.make();grab=null;won=false;T=0;queue.length=0;inp={...keys};
+  p=R(lv.s[0],lv.s[1],18,26,{vx:0,vy:0,on:false,coy:0,buf:0,face:1,held:false});
+  s.exit=R(lv.e[0],lv.e[1],24,36);s.runs=0;
+  if(!retry)time=0;
+  $('title').textContent=`Jump95 - level${String(cur+1).padStart(2,'0')}_${lv.n}.exe`;
+  $('hint').textContent=lv.h;
+}
+function die(){deaths++;$('deaths').textContent='Crashes: '+deaths;load(cur,true)}
+function solids(){
+  let a=s.solids.slice();
+  if(s.drag)a.push(...s.drag);
+  if(s.errors)a.push(...s.errors);
+  if(s.paint)a.push(...s.paint);
+  if(s.files)a.push(...s.files.filter(f=>f!==grab?.o));
+  return a;
+}
+const blinkOn=b=>(T+b.o)%2.4<1.5;
+
+function step(dt){
+  T+=dt;time+=dt;
+  if(lv.lag){queue.push({t:T,k:{...keys}});while(queue.length&&queue[0].t<=T-lv.lag)inp=queue.shift().k}
+  else inp={...keys};
+  if(s.lift){
+    const l=s.lift,target=106+s.v*200,riding=p.on&&Math.abs(p.y+p.h-l.y)<2&&p.x+p.w>l.x&&p.x<l.x+l.w;
+    l.y+=Math.max(-90*dt,Math.min(90*dt,target-l.y));
+    if(riding||hit(p,l))p.y=l.y-p.h;
+  }
+  const G=lv.grav||1500,J=lv.jump||480;
+  p.vx=(inp.r-inp.l)*170;if(p.vx)p.face=Math.sign(p.vx);
+  if(inp.j&&!p.held)p.buf=.1;
+  if(!inp.j&&p.held&&p.vy<0)p.vy*=.45;
+  p.held=inp.j;
+  p.coy=p.on?.08:p.coy-dt;p.buf-=dt;
+  if(p.buf>0&&p.coy>0){p.vy=-J;p.buf=0;p.coy=0}
+  p.vy=Math.min(p.vy+G*dt,600);
+  const all=solids();
+  p.x+=p.vx*dt;
+  for(const b of all)if(hit(p,b)){
+    const up=p.y+p.h-b.y;
+    if(p.on&&up<=9&&!all.some(o=>hit({x:p.x,y:b.y-p.h,w:p.w,h:p.h},o)))p.y=b.y-p.h;
+    else p.x=p.vx>0?b.x-p.w:b.x+b.w;
+  }
+  p.x=Math.max(0,Math.min(640-p.w,p.x));
+  const feet=p.y+p.h;
+  p.y+=p.vy*dt;p.on=false;
+  for(const b of all)if(hit(p,b)){
+    if(p.vy>0){p.y=b.y-p.h;p.on=true}else p.y=b.y+b.h;
+    p.vy=0;
+  }
+  if(s.blink)for(const b of s.blink)if(blinkOn(b)&&p.vy>=0&&feet<=b.y+1&&hit(p,b)){p.y=b.y-p.h;p.vy=0;p.on=true}
+  if(p.y>370||(s.spikes||[]).some(k=>hit(p,k)))return die();
+  if(lv.run&&s.runs<lv.run.length&&Math.hypot(p.x-s.exit.x,p.y-s.exit.y)<70){
+    [s.exit.x,s.exit.y]=lv.run[s.runs++];
+  }
+  if(hit(p,s.exit))win();
+}
+function win(){
+  won=true;done[cur]=1;save();
+  const last=cur===L.length-1;
+  dialog(last?'Setup Complete':'Level Complete',
+    last?`Softdiskman beat the last level of the prototype!<br>Total crashes this session: ${deaths}`
+        :`level${String(cur+1).padStart(2,'0')}_${lv.n}.exe completed in ${time.toFixed(1)} seconds.`,
+    ()=>load(cur+1));
+}
+
+/* ---------- drawing ---------- */
+function softdiskman(){
+  const x=Math.round(p.x),y=Math.round(p.y),f=p.face,run=p.on&&p.vx?Math.floor(T*12)%2:0,air=!p.on;
+  g.fillStyle='#000';g.fillRect(x+4,y+19,3,air?3:5-run*2);g.fillRect(x+11,y+19,3,air?3:3+run*2);
+  g.fillStyle='#e02020';g.fillRect(x+2+(f>0?1:-1),y+(air?21:23-run*2),7,3);g.fillRect(x+9+(f>0?1:-1),y+(air?21:21+run*2),7,3);
+  g.fillStyle='#000';g.fillRect(x-1,y-1,20,22);
+  g.fillStyle='#2038b0';g.fillRect(x,y,18,20);
+  g.fillStyle='#c0c0c0';g.fillRect(x+4,y,10,6);
+  g.fillStyle='#000';g.fillRect(x+10,y+1,2,4);
+  g.fillStyle='#fff';g.fillRect(x+2,y+8,14,11);
+  g.fillStyle='#000';g.fillRect(x+5+f,y+10,2,4);g.fillRect(x+11+f,y+10,2,4);
+  g.fillRect(x+6+f,y+16,6,1);
+}
+function draw(){
+  g.fillStyle=lv.dark?'#0000a8':'#fff';g.fillRect(0,0,640,360);
+  if(!lv.dark){g.fillStyle='#e8e8e8';for(let x=20;x<640;x+=20)for(let y=20;y<360;y+=20)g.fillRect(x,y,1,1)}
+  for(const b of s.solids){
+    if(b===s.grow){popup(b,b.t);g.strokeStyle='#808080';g.beginPath();for(let i=4;i<14;i+=4){g.moveTo(b.x+b.w-i,b.y+b.h-2);g.lineTo(b.x+b.w-2,b.y+b.h-i)}g.stroke()}
+    else{box(b.x,b.y,b.w,b.h);if(b.h>18){g.fillStyle='#000080';g.fillRect(b.x+3,b.y+3,b.w-6,10)}}
+  }
+  for(const b of s.blink||[]){
+    if(blinkOn(b))box(b.x,b.y,b.w,b.h,false,'#1084d0');
+    else{g.strokeStyle='#808080';g.setLineDash([3,3]);g.strokeRect(b.x+.5,b.y+.5,b.w,b.h);g.setLineDash([])}
+  }
+  for(const d of s.drag||[])popup(d,d.t,'Drag me');
+  for(const d of s.errors||[])popup(d,'Error','Illegal operation');
+  for(const d of s.paint||[]){g.fillStyle='#000';g.fillRect(d.x,d.y,d.w,d.h)}
+  if(s.paint)text('Ink: '+Math.max(0,Math.round(s.ink)),10,14,'#000',12);
+  if(s.bin){const b=s.bin;box(b.x+4,b.y+8,32,36);g.fillStyle='#808080';for(let i=10;i<32;i+=7)g.fillRect(b.x+4+i,b.y+14,2,24);box(b.x,b.y+2,40,7);text('Recycle Bin',b.x+20,b.y+54,'#000',10,'center')}
+  for(const f of s.files||[]){
+    box(f.x,f.y,f.w,f.h,false,'#fff');g.fillStyle='#c00000';
+    for(let y=f.y+10;y<f.y+f.h-20;y+=24){g.fillRect(f.x+11,y,12,12);g.fillRect(f.x+7,y+4,20,3)}
+    text(f.t.split('.')[0],f.x+17,f.y+f.h-10,'#000',8,'center',true);
+  }
+  if(s.bar){const b=s.bar;g.fillStyle='#dfdfdf';g.fillRect(b.x,b.y,b.w,b.h);box(b.x,b.y-16,16,16);box(b.x,b.y+b.h,16,16);text('▲',b.x+8,b.y-8,'#000',8,'center');text('▼',b.x+8,b.y+b.h+8,'#000',8,'center');box(b.x,b.y+s.v*(b.h-30),16,30)}
+  g.fillStyle='#000';
+  for(const k of s.spikes||[]){
+    const top=k.y<10;
+    if(top){box(k.x,k.y,k.w,k.h-10,false,'#808080');g.fillStyle='#c00000'}else g.fillStyle='#c00000';
+    for(let x=k.x;x<k.x+k.w;x+=10){g.beginPath();const a=top?k.y+k.h-10:k.y+k.h,t=top?k.y+k.h:k.y;g.moveTo(x,a);g.lineTo(x+5,t);g.lineTo(x+10,a);g.fill()}
+  }
+  const e=s.exit;box(e.x,e.y,e.w,e.h);box(e.x+4,e.y+10,e.w-8,e.h-12,true,'#008000');text('EXIT',e.x+12,e.y+6,'#000',8,'center',true);
+  softdiskman();
+  if(lv.dark){
+    const m=document.createElement('canvas');m.width=640;m.height=360;const c=m.getContext('2d');
+    c.fillStyle='rgba(0,0,130,.97)';c.fillRect(0,0,640,360);c.globalCompositeOperation='destination-out';
+    for(const [x,y,r] of [[p.x+9,p.y+13,75],[mouse.x,mouse.y,60],[e.x+12,e.y+18,30]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+    g.drawImage(m,0,0);text('FATAL ERROR',320,30,'#fff',16,'center',true);
+    text('A fatal exception 0E has occurred at 0028:C0011E36.',320,60,'#fff',13,'center');text('Press any key to continue. Just kidding. Jump.',320,80,'#fff',13,'center');
+  }
+}
+
+/* ---------- mouse gimmicks ---------- */
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*360/r.height}};
+const blocked=r=>hit(r,p)||hit(r,s.exit);
+function paintTo(a,b){
+  const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/4);
+  for(let i=1;i<=n&&s.ink>0;i++){
+    const r=R(a.x+(b.x-a.x)*i/n-4,a.y+(b.y-a.y)*i/n-4,8,8);
+    s.ink-=d/n;if(!blocked(r))s.paint.push(r);
+  }
+}
+function moveSlider(m){const b=s.bar;s.v=Math.max(0,Math.min(1,(m.y-b.y-15)/(b.h-30)))}
+cv.addEventListener('pointerdown',e=>{
+  if(paused||won)return;
+  const m=mouse=pos(e);cv.setPointerCapture(e.pointerId);
+  const d=(s.drag||[]).concat(s.files||[]).find(o=>inside(m,o));
+  if(d)grab={type:'move',o:d,dx:m.x-d.x,dy:m.y-d.y,home:{x:d.x,y:d.y}};
+  else if(s.grow&&inside(m,R(s.grow.x+s.grow.w-24,s.grow.y+s.grow.h-24,36,36)))grab={type:'grow'};
+  else if(s.bar&&inside(m,R(s.bar.x-10,s.bar.y-16,36,s.bar.h+32))){grab={type:'bar'};moveSlider(m)}
+  else if(s.paint){grab={type:'paint',last:m};paintTo(m,{x:m.x+1,y:m.y})}
+  else if(s.errors){
+    const r=R(m.x-48,m.y-4,96,34);
+    if(!blocked(r)){s.errors.push(r);if(s.errors.length>3)s.errors.shift()}
+  }
+});
+cv.addEventListener('pointermove',e=>{
+  const m=mouse=pos(e);if(!grab)return;
+  if(grab.type==='move'){
+    const o=grab.o,r=R(m.x-grab.dx,m.y-grab.dy,o.w,o.h);
+    if(s.files||!blocked(r)){o.x=r.x;o.y=r.y}
+  }else if(grab.type==='grow'){
+    const w=s.grow,width=Math.max(60,Math.min(240,m.x-w.x));
+    if(!hit(p,{x:w.x,y:w.y,w:width,h:w.h}))w.w=width;
+  }else if(grab.type==='bar')moveSlider(m);
+  else{paintTo(grab.last,m);grab.last=m}
+});
+function release(){
+  if(grab?.type==='move'&&s.files){
+    const o=grab.o;
+    if(hit(o,s.bin))s.files.splice(s.files.indexOf(o),1);
+    else Object.assign(o,grab.home);
+  }
+  grab=null;
+}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+
+/* ---------- UI ---------- */
+let after=null;
+function dialog(title,html,then){
+  $('lv').hidden=true;$('dtitle').textContent=title;$('dbody').innerHTML=html;$('dlg').hidden=false;after=then||null;paused=true;clearKeys();$('ok').focus();
+}
+function close(){
+  $('dlg').hidden=$('lv').hidden=true;paused=$('game').hidden;
+  const f=after;after=null;if(f)f();document.activeElement.blur();
+}
+function levels(){
+  dialog('', '');$('dlg').hidden=true;$('lv').hidden=false;
+  if(won)after=()=>load(cur+1);
+  $('files').innerHTML=L.map((l,i)=>`<button data-level="${i}"><b>${done[i]?'✅':'💾'}</b>${l.n}.exe</button>`).join('');
+  $('count').textContent=`${Object.keys(done).length} of ${L.length} levels cleared`;
+}
+function show(v){$('game').hidden=!v;paused=!v;$('task').classList.toggle('on',v);if(!v)clearKeys()}
+const acts={
+  restart:()=>{close();load(cur)},levels:()=>{show(true);levels()},skip:()=>{after=null;close();load(cur+1)},
+  help:()=>{const f=won?()=>load(cur+1):after;dialog('Readme.txt - Notepad','<b>Softdiskman</b> needs to reach the EXIT.<br><br>Move: arrows or A / D<br>Jump: Space, W or Up (hold to go higher)<br>Restart: R<br><br>Every level has its own trick, and many use the mouse or your finger.',f)},
+  close,min:()=>show(false),task:()=>show($('game').hidden),play:()=>{show(true);close()},
+  max:()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch(()=>{})},
+  start:()=>{},reset:()=>{done={};save();show(true);after=null;close();load(0)}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  $('start').hidden=!(b?.dataset.act==='start'&&$('start').hidden);
+  $('sb').classList.toggle('on',!$('start').hidden);
+  if(!b)return;
+  if(b.dataset.level){after=null;close();load(+b.dataset.level)}
+  else if(b.dataset.act)acts[b.dataset.act]();
+  if(b.dataset.act!=='close'&&$('dlg').hidden&&$('lv').hidden)b.blur();
+});
+const map={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j'};
+function clearKeys(){keys.l=keys.r=keys.j=false}
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey)return;
+  if(!$('dlg').hidden||!$('lv').hidden){if(e.code==='Escape'||(e.code==='Enter'&&!$('dlg').hidden)){e.preventDefault();close()}return}
+  if(map[e.code]){e.preventDefault();keys[map[e.code]]=true}
+  else if(e.code==='KeyR'&&!paused)load(cur);
+});
+addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=false});
+addEventListener('blur',clearKeys);
+for(const b of document.querySelectorAll('[data-key]')){
+  const set=v=>e=>{e.preventDefault();keys[b.dataset.key]=v};
+  b.addEventListener('pointerdown',set(true));
+  for(const n of ['pointerup','pointercancel','pointerleave'])b.addEventListener(n,set(false));
+}
+
+let last=0,acc=0;
+function frame(t){
+  acc+=Math.min(.05,(t-last)/1000||0);last=t;
+  while(acc>=1/120){acc-=1/120;if(!paused&&!won)step(1/120)}
+  draw();$('time').textContent=time.toFixed(1)+'s';
+  $('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  requestAnimationFrame(frame);
+}
+let first=0;while(first<L.length-1&&done[first])first++;
+load(first);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
