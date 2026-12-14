@@ -317,7 +317,7 @@ body:not(.pvp) .pvonly{display:none!important}
 <!-- MAELSTROM SOFTWARE SPLASH (end) -->
 
 <h1>PortaBattle</h1>
-<div class="row" id="languageRow" style="justify-content:flex-end;margin:4px 2px"><label for="languageSelect" style="color:#fff;font-weight:800">🌐 Language</label><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="ja">日本語</option></select></div>
+<div class="row" id="languageRow" style="justify-content:flex-end;margin:4px 2px"><label for="languageSelect" style="color:#fff;font-weight:800">🌐 Language</label><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="ja">日本語</option></select><small id="pbLangStatus" role="status" style="color:#ffdca8;margin-left:6px"></small></div>
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
 <div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button><button id="hPvp" class="mv"><b>🌐 Online Duel</b><small>Battle another player: match code or random match.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>Mark</b> <small style="opacity:.75">earned by beating a challenge boss for the first time · equip one for your next challenge run</small><div class="row" style="margin:6px 0 4px"><select id="markSel"></select></div><div id="markDesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>⚙ Settings · Battle theme</b> <small style="opacity:.75">choose the (normal) battle theme. Mega, Primal and boss themes keep their default files. Files sit next to index.html (same folder music uses); a missing file falls back to the default. Saved in this browser.</small><div id="thRows"></div><div class="row" style="margin:6px 0"><button id="thPreview" type="button">▶ Preview battle theme</button><span id="thNote" style="opacity:.85;font-size:13px"></span></div></div></div>
 <div id="mp" class="panel hide">
@@ -359,6 +359,14 @@ const PB_EXTRA={"fr":{"Search moves…":"Rechercher des capacités…","All type
 const PB_TEXT_ORIGINAL=new WeakMap();
 let PB_LANG="en",PB_NAMES={},PB_DATA={moves:{},items:{},abilities:{},types:{},natures:{}};
 const PB_LANG_IDS={fr:5,ru:14,zh:12,ja:11};
+const PB_DATA_VERSION="v3";
+const PB_CSV_BASE="https://cdn.jsdelivr.net/gh/PokeAPI/pokeapi@master/data/v2/csv/";
+const PB_TYPE_FALLBACK={
+ fr:{normal:"Normal",fire:"Feu",water:"Eau",electric:"Électrik",grass:"Plante",ice:"Glace",fighting:"Combat",poison:"Poison",ground:"Sol",flying:"Vol",psychic:"Psy",bug:"Insecte",rock:"Roche",ghost:"Spectre",dragon:"Dragon",dark:"Ténèbres",steel:"Acier",fairy:"Fée",stellar:"Stellaire"},
+ ru:{normal:"Нормальный",fire:"Огонь",water:"Вода",electric:"Электрический",grass:"Трава",ice:"Лёд",fighting:"Боевой",poison:"Яд",ground:"Земля",flying:"Летающий",psychic:"Психический",bug:"Насекомое",rock:"Камень",ghost:"Призрак",dragon:"Дракон",dark:"Тьма",steel:"Сталь",fairy:"Фея",stellar:"Звёздный"},
+ zh:{normal:"一般",fire:"火",water:"水",electric:"电",grass:"草",ice:"冰",fighting:"格斗",poison:"毒",ground:"地面",flying:"飞行",psychic:"超能力",bug:"虫",rock:"岩石",ghost:"幽灵",dragon:"龙",dark:"恶",steel:"钢",fairy:"妖精",stellar:"太晶"},
+ ja:{normal:"ノーマル",fire:"ほのお",water:"みず",electric:"でんき",grass:"くさ",ice:"こおり",fighting:"かくとう",poison:"どく",ground:"じめん",flying:"ひこう",psychic:"エスパー",bug:"むし",rock:"いわ",ghost:"ゴースト",dragon:"ドラゴン",dark:"あく",steel:"はがね",fairy:"フェアリー",stellar:"ステラ"}
+};
 const pbT=k=>(LANG[PB_LANG]&&LANG[PB_LANG][k])||(PB_EXTRA[PB_LANG]&&PB_EXTRA[PB_LANG][k])||LANG.en[k]||k;
 function pbCsvRows(csv){
  const rows=[];let row=[],field="",quoted=false;
@@ -374,9 +382,9 @@ function pbCsvRows(csv){
  return rows;
 }
 async function pbFetchNameTable(file,lang){
- const key="pb_names_"+lang+"_"+file;
+ const key="pb_names_"+PB_DATA_VERSION+"_"+lang+"_"+file;
  try{const c=localStorage.getItem(key);if(c)return JSON.parse(c)}catch(e){}
- const r=await fetch("https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/"+file);
+ const r=await fetch(PB_CSV_BASE+file);
  if(!r.ok)throw Error(file+" unavailable");
  const rows=pbCsvRows(await r.text()),id=PB_LANG_IDS[lang],out={};
  for(let i=1;i<rows.length;i++){const c=rows[i];if(+c[1]===id&&c[0]&&c[2])out[c[0]]=c[2]}
@@ -384,11 +392,11 @@ async function pbFetchNameTable(file,lang){
  return out;
 }
 async function pbFetchSlugNames(resourceFile,nameFile,lang){
- const key="pb_names_"+lang+"_"+resourceFile;
+ const key="pb_names_"+PB_DATA_VERSION+"_"+lang+"_"+resourceFile;
  try{const c=localStorage.getItem(key);if(c)return JSON.parse(c)}catch(e){}
  const [resource,names]=await Promise.all([
-  fetch("https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/"+resourceFile),
-  fetch("https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/"+nameFile)
+  fetch(PB_CSV_BASE+resourceFile),
+  fetch(PB_CSV_BASE+nameFile)
  ]);
  if(!resource.ok||!names.ok)throw Error(resourceFile+" / "+nameFile+" unavailable");
  const rr=pbCsvRows(await resource.text()),nr=pbCsvRows(await names.text()),id=PB_LANG_IDS[lang],byId={},out={};
@@ -399,7 +407,8 @@ async function pbFetchSlugNames(resourceFile,nameFile,lang){
 }
 async function pbLoadNames(lang){
  PB_NAMES={};PB_DATA={moves:{},items:{},abilities:{},types:{},natures:{}};
- if(lang==="en")return;
+ if(lang==="en"){const e=$("#pbLangStatus");if(e)e.textContent="";return}
+ const files=["Pokémon","moves","items","abilities","types","natures"];
  const tasks=[
   pbFetchNameTable("pokemon_species_names.csv",lang),
   pbFetchSlugNames("moves.csv","move_names.csv",lang),
@@ -408,15 +417,16 @@ async function pbLoadNames(lang){
   pbFetchSlugNames("types.csv","type_names.csv",lang),
   pbFetchSlugNames("natures.csv","nature_names.csv",lang)
  ];
- const results=await Promise.allSettled(tasks);
- results.forEach((r,i)=>{if(r.status!=="fulfilled"){console.warn("PortaBattle localization table "+i+" failed",r.reason);return}
+ const results=await Promise.allSettled(tasks),failed=[];
+ results.forEach((r,i)=>{if(r.status!=="fulfilled"){failed.push(files[i]);console.warn("PortaBattle localization table "+files[i]+" failed",r.reason);return}
   if(i===0)PB_NAMES=r.value;else PB_DATA[["","moves","items","abilities","types","natures"][i]]=r.value;
  });
+ const status=$("#pbLangStatus");if(status)status.textContent=failed.length?"Some translations could not load: "+failed.join(", "):"";
 }
 function pbName(d){
  if(!d)return "";
  if(PB_LANG==="en")return d.n||"";
- const base=PB_NAMES[String(d.num)]||d.n||"";
+ const base=PB_NAMES[String(d.num)]||PB_NAMES[String(d.baseSpeciesNum||d.num)]||d.n||"";
  if(!d.forme)return base;
  const suffix=d.n&&d.n.match(/-[^-]+$/)?.[0]||"";
  return suffix&&!base.toLowerCase().endsWith(suffix.toLowerCase())?base+suffix:base;
@@ -424,7 +434,7 @@ function pbName(d){
 function pbMoveName(id){return PB_LANG==="en"?M[id]?.n||id:PB_DATA.moves[id]||M[id]?.n||id}
 function pbItemName(id){return PB_LANG==="en"?ITEMS[id]?.[0]||id:PB_DATA.items[id]||ITEMS[id]?.[0]||id}
 function pbAbilityName(id){const k=toID(id);return PB_LANG==="en"?id:PB_DATA.abilities[k]||id}
-function pbTypeName(id){return PB_LANG==="en"?id:PB_DATA.types[id]||id}
+function pbTypeName(id){const k=String(id).toLowerCase();return PB_LANG==="en"?id:PB_DATA.types[k]||PB_TYPE_FALLBACK[PB_LANG]?.[k]||id}
 function pbNatureName(id){return PB_LANG==="en"?id:PB_DATA.natures[toID(id)]||id}
 
 function pbApplyStatic(){
@@ -588,7 +598,7 @@ async function load(){
   DEX=Object.entries(dex).filter(([id,p])=>inCap(p)&&id!="necrozmaultra"&&formeOK(p.forme)).map(([id,p])=>{const b=p.baseStats,fm=p.forme||"";return{id,n:p.name,num:p.num,gen:p.gen>=8?p.gen:/Galar|Hisui/.test(fm)?8:/Paldea/.test(fm)?9:genOf(p.num),fi:(FORMES8.test(fm)||FORMES9.test(fm)||fm=="Origin")&&p.requiredItem?toID(p.requiredItem):"",forme:fm,types:g5t(p),tags:p.tags||[],abs:Object.values(p.abilities||{}),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:!(p.evos||[]).some(e=>inCap(dex[toID(e)])),
    sprite:toID(p.baseSpecies||p.name)+(p.forme?"-"+toID(p.forme):"")}}).sort((a,b)=>a.num-b.num);
   for(const d of DEX)if(d.fi){FORCED.add(d.fi);ITEMS[d.fi]=[dex[d.id].requiredItem,"",d.n]}
-  if(PB_LANG!=="en")pbSetLanguage(PB_LANG);
+  if(PB_LANG!=="en")await pbSetLanguage(PB_LANG);
   for(let g=1;g<=MAX_GEN;g++)$("#gen").add(new Option("Gen "+g,g));
   $("#status").classList.add("hide");roster();teamUI();
  }catch(e){$("#status").innerHTML=`Couldn't load Showdown data (${e.message}). Check your connection or filter. <button onclick="location.reload()">Retry</button>`}
@@ -647,7 +657,8 @@ function roster(){
  if(!cards.size)for(const d of DEX){const b=document.createElement("button");b.innerHTML=`<div class="art"></div><div></div>${d.types.map(t=>`<span class="t" style="background:${COL[TYPES.indexOf(t)]||"#7a4fd0"}">${pbTypeName(t)}</span>`).join("")}`;sprite(b.firstChild,d,"front");
   b.onclick=()=>{const k=picks.findIndex(p=>p.d==d);if(k>=0)picks.splice(k,1);else if(used()+cost(d)<=size()){picks.push(newPick(d));limitMega(picks);if(mode=="pvp")rulesStrip()}roster();teamUI();if(mode=="pvp")rulesMsgUI()};cards.set(d,b);$("#roster").append(b)}
  for(const[d,b]of cards){const k=picks.findIndex(p=>p.d==d),show=(mode!="ch"||!isLeg(d))&&(!g||d.gen==g)&&(!q||pbName(d).toLowerCase().includes(q)||d.n.toLowerCase().includes(q)||d.types.some(t=>pbTypeName(t).toLowerCase().includes(q)||t.includes(q)))&&(mode!="pvp"||k>=0||speciesOK(RL,d)&&teamCompat(RL,d,picks));
-  b.className="card"+(k>=0?" on":"")+(show?"":" hide");b.children[1].textContent=(k>=0?k+1+". ":"")+pbName(d)+(fusion(d)?" (×2)":"");n+=show}
+  b.className="card"+(k>=0?" on":"")+(show?"":" hide");b.children[1].textContent=(k>=0?k+1+". ":"")+pbName(d)+(fusion(d)?" (×2)":"");
+  b.querySelectorAll(".t").forEach((el,i)=>{if(d.types[i])el.textContent=pbTypeName(d.types[i])});n+=show}
  $("#count").textContent=`${n} shown · ${used()}/${size()} slots`;
  $("#go").disabled=!ready();
 }
