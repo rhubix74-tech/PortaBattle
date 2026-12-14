@@ -317,6 +317,7 @@ body:not(.pvp) .pvonly{display:none!important}
 <!-- MAELSTROM SOFTWARE SPLASH (end) -->
 
 <h1>PortaBattle</h1>
+<div class="row" id="languageRow" style="justify-content:flex-end;margin:4px 2px"><label for="languageSelect" style="color:#fff;font-weight:800">🌐 Language</label><select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="zh">简体中文</option><option value="ja">日本語</option></select></div>
 <div class="panel" id="status">Loading Pokédex from play.pokemonshowdown.com…</div>
 <div id="home" class="panel"><h2 style="margin-bottom:8px;font-size:17px">Choose a mode</h2><div class="grid"><button id="hCustom" class="mv"><b>⚔️ Custom Battle</b><small>Build any team and fight a random foe.</small></button><button id="hCh" class="mv"><b>🗺️ Challenge · Team of 3</b><small>Roguelike route: 6 trainers, shops, and a boss.</small></button><button id="hCh6" class="mv"><b>🗺️ Challenge · Team of 6</b><small>Same route with full 6v6 battles and bigger rewards.</small></button><button id="hPvp" class="mv"><b>🌐 Online Duel</b><small>Battle another player: match code or random match.</small></button></div><div style="margin-top:12px"><b>Difficulty</b><div class="row" id="diffrow" style="margin:6px 0 4px"></div><div id="diffdesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>Mark</b> <small style="opacity:.75">earned by beating a challenge boss for the first time · equip one for your next challenge run</small><div class="row" style="margin:6px 0 4px"><select id="markSel"></select></div><div id="markDesc" style="opacity:.85;font-size:13px"></div></div><div style="margin-top:12px"><b>⚙ Settings · Battle theme</b> <small style="opacity:.75">choose the (normal) battle theme. Mega, Primal and boss themes keep their default files. Files sit next to index.html (same folder music uses); a missing file falls back to the default. Saved in this browser.</small><div id="thRows"></div><div class="row" style="margin:6px 0"><button id="thPreview" type="button">▶ Preview battle theme</button><span id="thNote" style="opacity:.85;font-size:13px"></span></div></div></div>
 <div id="mp" class="panel hide">
@@ -347,6 +348,46 @@ body:not(.pvp) .pvonly{display:none!important}
 </div>
 <script>
 const $=s=>document.querySelector(s),rnd=n=>Math.random()*n|0,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const LANG={
+ en:{label:"Language",choose:"Choose a mode",custom:"⚔️ Custom Battle",customSub:"Build any team and fight a random foe.",challenge3:"🗺️ Challenge · Team of 3",challenge3Sub:"Roguelike route: 6 trainers, shops, and a boss.",challenge6:"🗺️ Challenge · Team of 6",challenge6Sub:"Same route with full 6v6 battles and bigger rewards.",online:"🌐 Online Duel",onlineSub:"Battle another trainer over the internet. Your team is locked in; find an opponent with a match code or a random match.",difficulty:"Difficulty",mark:"Mark",settings:"⚙ Settings · Battle theme",preview:"▶ Preview battle theme",save:"Save",createProfile:"Create profile",randomMatch:"Random match",createCode:"Create match code",join:"Join",editTeam:"◀ Edit team",ready:"Ready",leave:"Leave",menu:"◀ Menu",search:"Search name or type",allGens:"All gens",yourTeam:"Your team",opponent:"Opponent",opponentRandom:"Opponent: random team",opponentPick:"Opponent: I pick",bag:"Bag (3 items)",randomTeam:"Random team",start:"Start battle",newBattle:"New battle",remove:"✕ Remove",loading:"Loading Pokédex from play.pokemonshowdown.com…",language:"🌐 Language",shown:"shown",slots:"slots",boss:"BOSS",music:"Music on/off",level:"Lv",hp:"HP",go:"Go",foeSent:"Foe sent out",win:"You win!",lose:"You lost!",draw:"It's a draw!",fainted:"fainted",notReady:"not ready",searchName:"Search name or type"},
+ fr:{label:"Langue",choose:"Choisir un mode",custom:"⚔️ Combat personnalisé",customSub:"Composez une équipe et affrontez un adversaire aléatoire.",challenge3:"🗺️ Défi · Équipe de 3",challenge3Sub:"Parcours roguelike : 6 dresseurs, des boutiques et un boss.",challenge6:"🗺️ Défi · Équipe de 6",challenge6Sub:"Même parcours avec des combats 6 contre 6 et de meilleures récompenses.",online:"🌐 Duel en ligne",onlineSub:"Affrontez un autre dresseur sur Internet. Trouvez un adversaire avec un code ou aléatoirement.",difficulty:"Difficulté",mark:"Insigne",settings:"⚙ Paramètres · Musique de combat",preview:"▶ Écouter le thème de combat",save:"Enregistrer",createProfile:"Créer un profil",randomMatch:"Match aléatoire",createCode:"Créer un code",join:"Rejoindre",editTeam:"◀ Modifier l'équipe",ready:"Prêt",leave:"Quitter",menu:"◀ Menu",search:"Rechercher un nom ou un type",allGens:"Toutes les générations",yourTeam:"Votre équipe",opponent:"Adversaire",opponentRandom:"Adversaire : équipe aléatoire",opponentPick:"Adversaire : je choisis",bag:"Sac (3 objets)",randomTeam:"Équipe aléatoire",start:"Commencer le combat",newBattle:"Nouveau combat",remove:"✕ Retirer",loading:"Chargement du Pokédex depuis play.pokemonshowdown.com…",language:"🌐 Langue",shown:"affichés",slots:"places",boss:"BOSS",music:"Musique activée/désactivée",level:"Niv.",hp:"PV",go:"Go",foeSent:"L'adversaire envoie",win:"Vous gagnez !",lose:"Vous avez perdu !",draw:"Égalité !",fainted:"K.-O.",notReady:"pas prêt",searchName:"Rechercher un nom ou un type"},
+ ru:{label:"Язык",choose:"Выберите режим",custom:"⚔️ Своя битва",customSub:"Соберите команду и сразитесь со случайным соперником.",challenge3:"🗺️ Испытание · Команда из 3",challenge3Sub:"Маршрут в стиле roguelike: 6 тренеров, магазины и босс.",challenge6:"🗺️ Испытание · Команда из 6",challenge6Sub:"Тот же маршрут с полноценными битвами 6 на 6 и большими наградами.",online:"🌐 Сетевая дуэль",onlineSub:"Сразитесь с другим тренером через Интернет. Найдите соперника по коду или случайно.",difficulty:"Сложность",mark:"Знак",settings:"⚙ Настройки · Музыка битвы",preview:"▶ Прослушать музыку битвы",save:"Сохранить",createProfile:"Создать профиль",randomMatch:"Случайный матч",createCode:"Создать код матча",join:"Войти",editTeam:"◀ Изменить команду",ready:"Готов",leave:"Выйти",menu:"◀ Меню",search:"Поиск по имени или типу",allGens:"Все поколения",yourTeam:"Ваша команда",opponent:"Противник",opponentRandom:"Противник: случайная команда",opponentPick:"Противник: выбрать вручную",bag:"Сумка (3 предмета)",randomTeam:"Случайная команда",start:"Начать битву",newBattle:"Новая битва",remove:"✕ Убрать",loading:"Загрузка Покедекса с play.pokemonshowdown.com…",language:"🌐 Язык",shown:"показано",slots:"мест",boss:"БОСС",music:"Музыка вкл./выкл.",level:"Ур.",hp:"ОЗ",go:"Вперёд",foeSent:"Противник выпускает",win:"Вы победили!",lose:"Вы проиграли!",draw:"Ничья!",fainted:"без сознания",notReady:"не готов",searchName:"Поиск по имени или типу"},
+ ja:{label:"言語",choose:"モードを選択",custom:"⚔️ カスタムバトル",customSub:"好きなチームを作り、ランダムな相手と対戦。",challenge3:"🗺️ チャレンジ · 3匹チーム",challenge3Sub:"ローグライク形式：6人のトレーナー、ショップ、ボス。",challenge6:"🗺️ チャレンジ · 6匹チーム",challenge6Sub:"同じルートを6対6のフルバトルと豪華な報酬で攻略。",online:"🌐 オンライン対戦",onlineSub:"インターネットで他のトレーナーと対戦。コードまたはランダムマッチで相手を探そう。",difficulty:"難易度",mark:"バッジ",settings:"⚙ 設定 · バトルBGM",preview:"▶ バトルBGMを試聴",save:"保存",createProfile:"プロフィールを作成",randomMatch:"ランダムマッチ",createCode:"対戦コードを作成",join:"参加",editTeam:"◀ チームを編集",ready:"準備完了",leave:"退出",menu:"◀ メニュー",search:"名前またはタイプで検索",allGens:"すべての世代",yourTeam:"自分のチーム",opponent:"相手",opponentRandom:"相手：ランダムチーム",opponentPick:"相手：自分で選ぶ",bag:"バッグ（道具3個）",randomTeam:"ランダムチーム",start:"バトル開始",newBattle:"新しいバトル",remove:"✕ 外す",loading:"play.pokemonshowdown.com から図鑑を読み込み中…",language:"🌐 言語",shown:"表示",slots:"枠",boss:"ボス",music:"BGM オン/オフ",level:"Lv.",hp:"HP",go:"いけ！",foeSent:"相手は繰り出した",win:"勝利！",lose:"負けてしまった！",draw:"引き分け！",fainted:"たおれた",notReady:"未準備",searchName:"名前またはタイプで検索"},
+ zh:{label:"语言",choose:"选择模式",custom:"⚔️ 自定义对战",customSub:"组建任意队伍，与随机对手对战。",challenge3:"🗺️ 挑战 · 三人队伍",challenge3Sub:"Roguelike路线：6位训练家、商店和一位首领。",challenge6:"🗺️ 挑战 · 六人队伍",challenge6Sub:"相同路线，采用完整的6对6战斗并获得更多奖励。",online:"🌐 在线对战",onlineSub:"通过互联网与另一位训练家对战。使用对战代码或随机匹配寻找对手。",difficulty:"难度",mark:"徽章",settings:"⚙ 设置 · 对战音乐",preview:"▶ 试听对战音乐",save:"保存",createProfile:"创建个人资料",randomMatch:"随机匹配",createCode:"创建对战代码",join:"加入",editTeam:"◀ 编辑队伍",ready:"准备就绪",leave:"离开",menu:"◀ 菜单",search:"搜索名称或属性",allGens:"所有世代",yourTeam:"你的队伍",opponent:"对手",opponentRandom:"对手：随机队伍",opponentPick:"对手：手动选择",bag:"背包（3件道具）",randomTeam:"随机队伍",start:"开始对战",newBattle:"新对战",remove:"✕ 移除",loading:"正在从 play.pokemonshowdown.com 加载图鉴…",language:"🌐 语言",shown:"只",slots:"队伍位置",boss:"首领",music:"音乐开/关",level:"等级",hp:"HP",go:"上吧",foeSent:"对手派出了",win:"你赢了！",lose:"你输了！",draw:"平局！",fainted:"失去战斗能力",notReady:"未准备",searchName:"搜索名称或属性"}
+};
+let PB_LANG="en",PB_NAMES={};
+const pbT=k=>(LANG[PB_LANG]&&LANG[PB_LANG][k])||LANG.en[k]||k;
+function pbName(d){if(!d)return "";const base=PB_NAMES[d.num]||d.n; if(!base||PB_LANG==="en")return d.n;
+ const suffix=d.forme?d.n.match(/-[^-]+$/)?.[0]||"":"";return base+(suffix&&!base.toLowerCase().endsWith(suffix.toLowerCase())?suffix:"")}
+async function pbLoadNames(lang){
+ PB_NAMES={};if(lang==="en")return;
+ const cacheKey="pb_species_names_"+lang;
+ try{const cached=localStorage.getItem(cacheKey);if(cached){PB_NAMES=JSON.parse(cached);return}}catch(e){}
+ try{
+  const r=await fetch("https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv");
+  if(!r.ok)throw Error("name data unavailable");const csv=await r.text(),langId={fr:5,ru:14,zh:12,ja:11}[lang],out={};
+  for(const line of csv.split(/\r?\n/).slice(1)){const c=line.split(",");if(+c[1]===langId&&c[2]&&c[3])out[+c[3]]=c.slice(2,-1).join(",").replace(/^"|"$/g,"")}
+  PB_NAMES=out;try{localStorage.setItem(cacheKey,JSON.stringify(out))}catch(e){}
+ }catch(e){console.warn("PortaBattle: localized Pokémon names could not be loaded",e)}
+}
+function pbApplyStatic(){
+ const map={
+ "Choose a mode":"choose","⚔️ Custom Battle":"custom","Build any team and fight a random foe.":"customSub","🗺️ Challenge · Team of 3":"challenge3","Roguelike route: 6 trainers, shops, and a boss.":"challenge3Sub","🗺️ Challenge · Team of 6":"challenge6","Same route with full 6v6 battles and bigger rewards.":"challenge6Sub","🌐 Online Duel":"online","Difficulty":"difficulty","Mark":"mark","⚙ Settings · Battle theme":"settings","▶ Preview battle theme":"preview","Save":"save","Create profile":"createProfile","Random match":"randomMatch","Create match code":"createCode","Join":"join","◀ Edit team":"editTeam","Ready":"ready","Leave":"leave","◀ Menu":"menu","Search name or type":"search","All gens":"allGens","Your team":"yourTeam","Opponent":"opponent","Opponent: random team":"opponentRandom","Opponent: I pick":"opponentPick","Bag (3 items)":"bag","Random team":"randomTeam","Start battle":"start","New battle":"newBattle","✕ Remove":"remove","Loading Pokédex from play.pokemonshowdown.com…":"loading","BOSS":"boss"
+ };
+ const root=document.body,walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while((n=walk.nextNode())){const v=n.nodeValue.trim();if(map[v])n.nodeValue=n.nodeValue.replace(v,pbT(map[v]))}
+ const set=(sel,key)=>{const e=$(sel);if(e)e.textContent=pbT(key)};
+ const q=$("#q");if(q)q.placeholder=pbT("search");
+ const mp=$("#mpNameIn");if(mp)mp.placeholder=PB_LANG==="fr"?"Choisissez un nom de dresseur":PB_LANG==="ru"?"Введите имя тренера":PB_LANG==="zh"?"输入训练家名称":PB_LANG==="ja"?"トレーナー名を入力":"Pick a trainer name";
+}
+async function pbSetLanguage(lang){
+ PB_LANG=LANG[lang]?lang:"en";try{localStorage.setItem("pb_language",PB_LANG)}catch(e){}
+ await pbLoadNames(PB_LANG);pbApplyStatic();
+ if(typeof cards!=="undefined"&&cards.size){for(const[d,b]of cards){b.children[1].textContent=(picks.findIndex(p=>p.d==d)>=0?picks.findIndex(p=>p.d==d)+1+". ":"")+pbName(d)+(fusion(d)?" (×2)":"")}}
+ if(typeof teamUI==="function"&&picks)teamUI();
+ if($("#languageSelect"))$("#languageSelect").value=PB_LANG;
+}
+
 const TYPES="normal fire water electric grass ice fighting poison ground flying psychic bug rock ghost dragon dark steel fairy".split(" ");
 const TERA_TYPES=[...TYPES,"stellar"]; // Stellar exists only as a Tera Type, never a natural type
 const COL="#999977 #ee7733 #5588ee #ddbb22 #66bb44 #77cccc #bb3322 #993399 #ccaa55 #9988dd #ee5588 #99aa22 #aa9933 #665599 #6633ee #665544 #9999bb #dd8899".split(" ");
@@ -483,6 +524,7 @@ async function load(){
   DEX=Object.entries(dex).filter(([id,p])=>inCap(p)&&id!="necrozmaultra"&&formeOK(p.forme)).map(([id,p])=>{const b=p.baseStats,fm=p.forme||"";return{id,n:p.name,num:p.num,gen:p.gen>=8?p.gen:/Galar|Hisui/.test(fm)?8:/Paldea/.test(fm)?9:genOf(p.num),fi:(FORMES8.test(fm)||FORMES9.test(fm)||fm=="Origin")&&p.requiredItem?toID(p.requiredItem):"",forme:fm,types:g5t(p),tags:p.tags||[],abs:Object.values(p.abilities||{}),base:[b.hp,b.atk,b.def,b.spa,b.spd,b.spe],full:!(p.evos||[]).some(e=>inCap(dex[toID(e)])),
    sprite:toID(p.baseSpecies||p.name)+(p.forme?"-"+toID(p.forme):"")}}).sort((a,b)=>a.num-b.num);
   for(const d of DEX)if(d.fi){FORCED.add(d.fi);ITEMS[d.fi]=[dex[d.id].requiredItem,"",d.n]}
+  if(PB_LANG!=="en")pbSetLanguage(PB_LANG);
   for(let g=1;g<=MAX_GEN;g++)$("#gen").add(new Option("Gen "+g,g));
   $("#status").classList.add("hide");roster();teamUI();
  }catch(e){$("#status").innerHTML=`Couldn't load Showdown data (${e.message}). Check your connection or filter. <button onclick="location.reload()">Retry</button>`}
@@ -541,13 +583,13 @@ function roster(){
  if(!cards.size)for(const d of DEX){const b=document.createElement("button");b.innerHTML=`<div class="art"></div><div></div>${d.types.map(badge).join("")}`;sprite(b.firstChild,d,"front");
   b.onclick=()=>{const k=picks.findIndex(p=>p.d==d);if(k>=0)picks.splice(k,1);else if(used()+cost(d)<=size()){picks.push(newPick(d));limitMega(picks);if(mode=="pvp")rulesStrip()}roster();teamUI();if(mode=="pvp")rulesMsgUI()};cards.set(d,b);$("#roster").append(b)}
  for(const[d,b]of cards){const k=picks.findIndex(p=>p.d==d),show=(mode!="ch"||!isLeg(d))&&(!g||d.gen==g)&&(!q||d.n.toLowerCase().includes(q)||d.types.includes(q))&&(mode!="pvp"||k>=0||speciesOK(RL,d)&&teamCompat(RL,d,picks));
-  b.className="card"+(k>=0?" on":"")+(show?"":" hide");b.children[1].textContent=(k>=0?k+1+". ":"")+d.n+(fusion(d)?" (×2)":"");n+=show}
+  b.className="card"+(k>=0?" on":"")+(show?"":" hide");b.children[1].textContent=(k>=0?k+1+". ":"")+pbName(d)+(fusion(d)?" (×2)":"");n+=show}
  $("#count").textContent=`${n} shown · ${used()}/${size()} slots`;
  $("#go").disabled=!ready();
 }
 function teamUI(){
  $("#team").innerHTML="";
- picks.forEach(p=>{fixMoves(p);const row=document.createElement("div");row.className="slot";row.innerHTML=`<button class="rmv" title="Remove from team">✕ Remove</button><b>${p.d.n}</b>`+(fusion(p.d)?'<span class="t" style="background:#c63">🔗 fusion: counts as 2</span>':"");
+ picks.forEach(p=>{fixMoves(p);const row=document.createElement("div");row.className="slot";row.innerHTML=`<button class="rmv" title="${pbT("remove")}">${pbT("remove")}</button><b>${pbName(p.d)}</b>`+(fusion(p.d)?'<span class="t" style="background:#c63">🔗 fusion: counts as 2</span>':"");
   row.firstChild.onclick=()=>{const k=picks.indexOf(p);if(k>=0)picks.splice(k,1);roster();teamUI()};
   const mk=(opts,val,fn)=>{const s=document.createElement("select");for(const[v,t]of opts)s.add(new Option(t,v));s.value=val;s.onchange=()=>fn(s.value);row.append(s)};
   mk(p.d.abs.map(a=>[a,a+(AB.has(toID(a))?"":" (no effect)")]),p.ab,v=>p.ab=v);mk(NATLIST.map(n=>[n,natTxt(n)]),p.nat,v=>p.nat=v);
@@ -933,13 +975,23 @@ const onTer=(m,t)=>TER.t==t&&m.hp>0&&grd(m);
 const terLen=m=>m.item=="terrainextender"?8:5;
 function setTer(t,n){if(TER.t==t)return false;TER={t,n};say(TMSG[t]);info(P);info(E);mimicSync();pqSync();return true}
 function endTer(){if(!TER.t)return;say(TEND[TER.t]);TER={t:null,n:0};info(P);info(E);mimicSync();pqSync()}
-const cur=s=>s.team[s.i],num=s=>s==P?1:2,opp=s=>s==P?E:P,sideOf=m=>P.team.includes(m)?P:E,name=s=>s.who+cur(s).d.n;
-const say=t=>{const l=$("#log");l.insertAdjacentHTML("beforeend",`<div>${PV?tok(t,PV.host):t}</div>`);l.scrollTop=l.scrollHeight;if(PV&&PV.host)pvEmit({t:"say",h:t})};
+const cur=s=>s.team[s.i],num=s=>s==P?1:2,opp=s=>s==P?E:P,sideOf=m=>P.team.includes(m)?P:E,name=s=>s.who+pbName(cur(s).d);
+function pbTranslateLog(t){
+ if(PB_LANG==="en")return t;
+ const dict={
+ "You used ":"USED"," on ":"ON","!":"!"," was revived.":"REVIVED"," regained ":"HEALED"," HP.":"HP."," snapped out of confusion.":"SNAP"," was cured of its status.":"CURED"," sharply rose!":"ROSE"," is getting pumped!":"PUMPED",
+ "Terastallized into ":"TERA","-type!":"TYPE","Mega Evolved":"MEGA","underwent Primal Reversion":"PRIMAL","unleashed Ultra Burst":"ULTRA","The opponent disconnected.":"DISCONNECT","The host disconnected.":"HOSTDISCONNECT","Connection to the match server was lost.":"CONNECTION"
+ };
+ const tr=PB_LANG==="ja"?{USED:"は",ON:"に",REVIVED:"復活した。",HEALED:"HPを回復した",HP:"HP。",SNAP:"は混乱から回復した。",CURED:"は状態異常を治した。",ROSE:"の能力が大きく上がった！",PUMPED:"は力をためている！",TERA:"はテラスタルして",TYPE:"タイプになった！",MEGA:"メガシンカした",PRIMAL:"ゲンシカイキした",ULTRA:"ウルトラバーストした",DISCONNECT:"相手との接続が切れました。",HOSTDISCONNECT:"ホストとの接続が切れました。",CONNECTION:"対戦サーバーとの接続が切れました。"}:PB_LANG==="fr"?{USED:" a utilisé ",ON:" sur ",REVIVED:" a été réanimé.",HEALED:" PV récupérés",HP:" PV.",SNAP:" est sorti de sa confusion.",CURED:" a été guéri de son statut.",ROSE:" a fortement augmenté !",PUMPED:" se prépare au combat !",TERA:" s'est téracristallisé en type ",TYPE:" !",MEGA:"Méga-évolue",PRIMAL:"a effectué une Primo-Résurgence",ULTRA:"a déclenché l'Ultra-Explosion",DISCONNECT:"L'adversaire s'est déconnecté.",HOSTDISCONNECT:"L'hôte s'est déconnecté.",CONNECTION:"Connexion au serveur de combat perdue."}:PB_LANG==="ru"?{USED:" использовал ",ON:" на ",REVIVED:" был возрождён.",HEALED:" ОЗ восстановлено",HP:" ОЗ.",SNAP:" вышел из замешательства.",CURED:" избавился от своего статуса.",ROSE:" резко повысил характеристику!",PUMPED:" готовится к бою!",TERA:" использовал Терасталлизацию: тип ",TYPE:"!",MEGA:"Мегаэволюционировал",PRIMAL:"прошёл Первичное Возвращение",ULTRA:"использовал Ультрарывок",DISCONNECT:"Противник отключился.",HOSTDISCONNECT:"Хозяин отключился.",CONNECTION:"Соединение с сервером битвы потеряно."}:{USED:"使用了",ON:"，目标：",REVIVED:"复活了。",HEALED:"恢复了",HP:"点HP。",SNAP:"摆脱了混乱状态。",CURED:"治愈了异常状态。",ROSE:"大幅提高了能力！",PUMPED:"正在蓄力！",TERA:"太晶化为",TYPE:"属性！",MEGA:"超级进化",PRIMAL:"原始回归",ULTRA:"究极爆发",DISCONNECT:"对手已断开连接。",HOSTDISCONNECT:"房主已断开连接。",CONNECTION:"与对战服务器的连接已断开。"};
+ for(const [en,k] of Object.entries(dict))if(t.includes(en))t=t.replace(en,tr[k]||en);
+ return t;
+}
+const say=t=>{const l=$("#log");const out=PB_LANG==="en"?(PV?tok(t,PV.host):t):pbTranslateLog(PV?tok(t,PV.host):t);l.insertAdjacentHTML("beforeend",`<div>${out}</div>`);l.scrollTop=l.scrollHeight;if(PV&&PV.host)pvEmit({t:"say",h:t})};
 const teraFx=(el,t)=>{const old=el.querySelector(".tic");if(!t){el.style.removeProperty("--tc");if(old)old.remove();return}const c=COL[TYPES.indexOf(t)]||"#7a4fd0";el.style.setProperty("--tc",c);let ic=old;if(!ic){ic=document.createElement("span");ic.className="tic";ic.title="Terastallized"}ic.textContent=(t=="stellar"?"✦ ":"💎 ")+t.toUpperCase();el.append(ic)};
 function drawMon(s,n){const el=$("#m"+n);el.className="mon"+(cur(s).dyna?" dyna":"")+(cur(s).tera?" tera":"");sprite(el,cur(s).d,n==1?"back":"front",true);teraFx(el,cur(s).tera||null);if(cur(s).hp<=0)el.classList.add("ko");info(s);if(PV&&PV.host){const d=cur(s).d;pvEmit({t:"mon",who:s==P?"P":"E",d:{sprite:d.sprite,n:d.n,types:typesOf(cur(s))},ko:cur(s).hp<=0,dyna:!!cur(s).dyna,tera:cur(s).tera||null})}}
 function hudHTML(s,mine){const m=cur(s),pc=Math.max(0,m.hp/m.max*100),bs=Object.entries(m.b).filter(x=>x[1]).map(([k,v])=>k+(v>0?"+":"")+v).join(" ");
  const SN={slp:"SLP",par:"PAR",brn:"BRN",psn:"PSN",tox:"TOX",frz:"FRZ"},cl=pc>50?"hi":pc>20?"mid":"lo";
- return `<div class="nm"><b>${m.d.n}</b><span class="lv"><small>Lv</small>${m.lv||100}</span></div><div class="hpr"><span class="hpl">HP</span><div class="bar"><i class="${cl}" style="width:${pc}%"></i></div></div>${mine?`<div class="hpn">${Math.ceil(m.hp)}<small> / ${m.max}</small></div>`:""}<div class="sts">${m.st?`<span class="st st-${m.st}">${SN[m.st]}</span>`:""}${m.conf?`<span class="st st-conf">CONF</span>`:""}${m.dyna?`<span class="st st-dyn">DYNAMAX ${m.dyna.t}</span>`:""}${m.tera?`<span class="st st-tera">TERA ${m.tera.toUpperCase()}</span>`:""}${bs?`<span class="bst">${bs}</span>`:""}</div><div class="sub">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div><div class="pty">${s.team.map(x=>`<i class="${x.hp>0?(x.st?"sk":"ok"):"ko"}"></i>`).join("")}</div>`}
+ return `<div class="nm"><b>${pbName(m.d)}</b><span class="lv"><small>Lv</small>${m.lv||100}</span></div><div class="hpr"><span class="hpl">HP</span><div class="bar"><i class="${cl}" style="width:${pc}%"></i></div></div>${mine?`<div class="hpn">${Math.ceil(m.hp)}<small> / ${m.max}</small></div>`:""}<div class="sts">${m.st?`<span class="st st-${m.st}">${SN[m.st]}</span>`:""}${m.conf?`<span class="st st-conf">CONF</span>`:""}${m.dyna?`<span class="st st-dyn">DYNAMAX ${m.dyna.t}</span>`:""}${m.tera?`<span class="st st-tera">TERA ${m.tera.toUpperCase()}</span>`:""}${bs?`<span class="bst">${bs}</span>`:""}</div><div class="sub">${m.abn} · ${ITEMS[m.item][0]} · ${m.nat}</div><div class="pty">${s.team.map(x=>`<i class="${x.hp>0?(x.st?"sk":"ok"):"ko"}"></i>`).join("")}</div>`}
 function info(s){$("#i"+num(s)).innerHTML=hudHTML(s,s==P);
  const w=$("#wx"),lab=[W.t&&WN[W.t]+(W.n<99?` (${W.n})`:""),TER.t&&TERN[TER.t]+(TER.n<99?` (${TER.n})`:"")].filter(Boolean).join(" · ");w.style.display=lab?"":"none";w.textContent=lab;if(PV&&PV.host)pvEmit({t:"hud",who:s==P?"P":"E",h:hudHTML(s,s!=P),wx:w.style.display?"":w.textContent});bossHud()}
 // Cinematic boss bar: one fixed HP pool per difficulty, so every species lasts the same fight.
@@ -948,7 +1000,7 @@ function bossHud(){
  if(PV||!bossFight||!E||!hud||!box||box.classList.contains("hide")){hud&&hud.classList.add("hide");box&&box.classList.remove("bossmode");return}
  hud.classList.remove("hide");box.classList.add("bossmode");
  const m=cur(E),pc=Math.max(0,Math.min(100,m.hp/m.max*100));
- $("#bhname").textContent=m.d.n;$("#bhlv").textContent="Lv "+(m.lv||100);
+ $("#bhname").textContent=pbName(m.d);$("#bhlv").textContent="Lv "+(m.lv||100);
  $("#bhtypes").innerHTML=typesOf(m).map(t=>`<span class="t" style="background:${COL[TYPES.indexOf(t)]||"#7a4fd0"}">${t}</span>`).join("");
  $("#bhhp").textContent=`${Math.ceil(Math.max(0,m.hp)).toLocaleString()} / ${m.max.toLocaleString()} HP`;
  const fill=$("#bhfill"),ghost=$("#bhghost");
@@ -1895,5 +1947,9 @@ function pvLeave(){
  stopMusic(0);P=E=null;over=false;busy=false;mode="custom";$("#again").textContent="New battle";
  $("#battle").classList.add("hide");$("#mp").classList.add("hide");$("#home").classList.remove("hide");$("#status").classList.add("hide")}
 
+try{PB_LANG=localStorage.getItem("pb_language")||"en"}catch(e){}
+$("#languageSelect").value=PB_LANG;
+$("#languageSelect").addEventListener("change",e=>pbSetLanguage(e.target.value));
+pbSetLanguage(PB_LANG);
 load();
 </script></body></html>
